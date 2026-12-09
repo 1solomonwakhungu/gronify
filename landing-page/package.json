@@ -28,7 +28,8 @@
     "typescript": "^5"
   },
   "overrides": {
-    "dompurify": "3.4.17",
+    "cross-spawn": "^7.1.2",
+    "dompurify": "3.5.1",
     "postcss": "8.5.26",
     "sharp": "0.35.5",
     "source-map-js": "1.2.2",
