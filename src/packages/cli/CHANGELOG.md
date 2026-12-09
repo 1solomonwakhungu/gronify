@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/1solomonwakhungu/gronify/compare/v1.4.1...v1.4.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** resolve npm audit advisories in cli and landing-page ([#168](https://github.com/1solomonwakhungu/gronify/issues/168)) ([0ef6771](https://github.com/1solomonwakhungu/gronify/commit/0ef67718989f46947716649675a38720c2774644))
+
 ## [1.4.1](https://github.com/1solomonwakhungu/gronify/compare/v1.4.0...v1.4.1) (2026-11-22)
 
 
