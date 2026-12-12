@@ -3,14 +3,15 @@
 
   <h1>Gronify</h1>
 
-  <p><strong>Grep multi-gigabyte JSON &amp; JSONL in constant memory — no <code>jq</code> syntax, no <code>grep</code> required.</strong></p>
+  <p><strong>Grep nested JSON &amp; JSONL in constant memory — a free, open-source <code>gron</code> alternative and AI agent JSON tool with built-in regex search and early-stop caps.</strong></p>
 
   <p>
     <a href="https://gronify.harlo.dev/playground"><strong>Try Live Playground</strong></a> ·
     <a href="https://gronify.harlo.dev">Docs &amp; Guides</a> ·
     <a href="https://www.npmjs.com/package/gronify">npm</a> ·
     <a href="https://skills.sh/1solomonwakhungu/gronify">AI Agent Skills</a> ·
-    <a href="https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md">Benchmarks</a>
+    <a href="https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md">Benchmarks</a> ·
+    <a href="https://harlo.dev">harlo.dev</a>
   </p>
 
   <p>
@@ -22,7 +23,7 @@
   </p>
 </div>
 
-Gronify flattens nested JSON and JSON Lines (NDJSON) into one `json.path = value` line per value, searches them with plain text or JavaScript regex in a single streaming pass, and rebuilds filtered lines back into JSON (`unflatten`). Runs on **macOS, Linux, and Windows** via `npm`/`npx` or Homebrew (Node.js 20+).
+**Gronify** (`v1.4.1`, MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints one `json.path = value` line per value, searches keys and values with plain text or JavaScript regex in a single streaming pass with early-stop caps (`-m`, `--limit`), preserves 64-bit numbers verbatim, and rebuilds filtered lines back into JSON (`unflatten`). Runs locally on macOS, Linux, and Windows via `npm`/`npx` or Homebrew (Node.js 20+).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/1solomonwakhungu/gronify/main/branding/demo.svg" alt="Terminal demo showing gronify search --count, gronify search -m 3, and comparing gronify flatten --sort output with diff" width="800">
@@ -30,30 +31,47 @@ Gronify flattens nested JSON and JSON Lines (NDJSON) into one `json.path = value
 
 ```bash
 npx gronify search payload.json "error"   # zero-install run (Node.js 20+)
-npm install -g gronify                    # or install globally
-brew install 1solomonwakhungu/tap/gronify # or via Homebrew
+npm install -g gronify                    # global npm install ($0 / MIT)
+brew install 1solomonwakhungu/tap/gronify # Homebrew install
+npx skills add 1solomonwakhungu/gronify   # AI coding agent skills (Claude Code, Codex, Cursor)
 ```
 
 ---
 
-## Why Gronify instead of `gron`, `fastgron`, or `jq`?
+## Why Gronify instead of `gron`, `fastgron`, `jq`, `fx`, `jless`/`yq`, or `ripgrep`?
 
-Every command (`flatten`, `search`, `unflatten`) is a **byte-level stream**. It never loads the whole file into memory, never hits Node's `ERR_STRING_TOO_LONG` ceiling, and stops reading immediately once a result cap (`-m` / `--limit`) is reached.
+Every command (`flatten`, `search`, `unflatten`) is a **byte-level stream**. It never loads the whole file into memory, never hits Node's `ERR_STRING_TOO_LONG` ceiling (~512 MB), and stops reading immediately once a result cap (`-m` / `--limit`) is reached.
 
-Measured on an Apple M5 Pro (Node v22.23.1, 8 GiB memory guard, 60 s timeout — full methodology and raw receipts in [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md)):
+### Measured 1 GiB Cross-Tool Benchmarks
+
+Measured on an Apple M5 Pro (Node v22.23.1, 8 GiB memory guard, 60 s timeout, median of 3 runs — full methodology and raw receipts in [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md) and on [gronify.harlo.dev/#benchmarks](https://gronify.harlo.dev/#benchmarks)):
 
 | Workload                      | **gronify**                   | `gron` (Go)              | `fastgron` (C++)                    | `jq --stream`      |
 | :---------------------------- | :---------------------------- | :----------------------- | :---------------------------------- | :----------------- |
 | **Flatten 1 GiB JSON**        | **3.63 s / 65 MiB**           | Killed (OOM >8 GiB)      | **1.78 s** / 1.85 GiB               | 55.7 s / 3 MiB     |
+| **Search 1 GiB JSON (count)** | **4.27 s / 55 MiB**           | Not run (OOM >8 GiB)     | 8.50 s / 1.85 GiB (`-F`: 2.19 s)    | 59.0 s / 3 MiB     |
 | **Unflatten 2.24 GiB gron**   | **5.10 s / 97 MiB**           | Killed on 10 MB (>8 GiB) | 6.10 s / 7.46 GiB                   | Unsupported        |
-| **First 10 matches in 1 GiB** | **0.03 s / 52 MiB** (`-m 10`) | Killed (OOM >8 GiB)      | 0.39 s / 1.85 GiB (`\| grep -m 10`) | **0.02 s / 3 MiB** |
+| **First 10 matches in 1 GiB** | **0.03 s / 52 MiB** (`-m 10`) | Not run (OOM >8 GiB)     | 0.39 s / 1.85 GiB (`\| grep -m 10`) | **0.02 s / 3 MiB** |
 | **50,000 levels deep**        | **0.06 s / 55 MiB**           | Failed (max depth)       | Failed (segfault)                   | Timeout (>60 s)    |
+
+### Capability & Trade-Off Comparison
+
+| Tool                         | Streaming / Huge Files                                 | JSONL / NDJSON       | Built-in Regex & Early-Stop                         | Unflatten (Rebuild JSON)          | Best Use & Honest Trade-Off                                                                                                     |
+| :--------------------------- | :----------------------------------------------------- | :------------------- | :-------------------------------------------------- | :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| **Gronify**                  | Constant-memory streaming (65 MiB on 1 GiB)            | Yes (`-s`/`--jsonl`) | Plain text & JS regex + `-m` / `--limit` early-stop | Yes, streaming + auto parents     | Constant-memory `gron` alternative with built-in regex and early-stop caps via npm/Homebrew. Needs Node 20+; no query language. |
+| **`gron` (Go)**              | Loads whole file in RAM (OOM >8 GiB on 1 GiB)          | Yes (`-s`)           | None (pipe to `grep`; full parse first)             | Yes (`-u`), OOM on 10 MB+ arrays  | Standalone Go binary with URL fetch & sorted output by default on small files. Last release v0.7.1 (2022).                      |
+| **`fastgron` (C++)**         | Buffers file in RAM (1.85 GiB flatten / 7.46 GiB `-u`) | Yes (`-s`)           | Fixed-string `-F` & path queries (pipe for regex)   | Yes (`-u`), high RAM on multi-GB  | Fastest raw single-pass flatten when files fit in RAM; native C++ binary with URL fetch.                                        |
+| **`jq`**                     | Full doc by default (`--stream`: 3 MiB / 55.7 s)       | Yes (native)         | Filter syntax (`paths()`, `test()`)                 | No gron input (`fromstream` only) | **Best tool once you know the schema** and need to reshape, aggregate, or compute new JSON.                                     |
+| **`fx`**                     | Loads document into RAM                                | Yes (JS stream)      | Interactive viewer & JS expressions                 | No (JS transforms)                | Great for **interactive terminal browsing** and JavaScript transforms on small-to-medium payloads.                              |
+| **`jless` / `yq`**           | Loads document into RAM                                | `yq`: multi-doc      | `jless`: interactive TUI; `yq`: jq-like queries     | No gron unflatten                 | Pick **`jless`** for interactive tree folding; pick **`yq`** for YAML/TOML/XML (pipe `yq -o=json` to Gronify).                  |
+| **`ripgrep` (`rg`) on JSON** | Fast byte stream (no JSON parser)                      | Raw lines only       | Fast regex + `-m`, dumps whole minified line        | No                                | Best for **searching thousands of files** in a repo; no JSON parent paths and unreadable on minified JSON.                      |
 
 **Be honest about trade-offs:**
 
 - Pick **`jq`** when you already know the schema and need to reshape, map, or compute new JSON.
 - Pick **`fastgron`** when raw single-pass flatten or fixed-string (`-F`) throughput on files that fit in RAM matters most.
 - Pick **`gron`** if you want a standalone Go binary with URL fetching and sorted output by default.
+- Pick **`fx`** or **`jless`** for interactive terminal tree browsing, **`yq`** for YAML/TOML/XML, and **`ripgrep` (`rg`)** for searching across many files in a repository.
 - Pick **Gronify** when you want **constant-memory streaming on multi-GB JSON/JSONL (both directions)**, **built-in regex + early-stop caps (`-m`, `--limit`, `--count`, `--exit-status`)**, **AI coding agent safety**, or **`npx` / Windows PowerShell** support with no `grep` required.
 
 ---
@@ -276,4 +294,4 @@ See [SECURITY.md](https://github.com/1solomonwakhungu/gronify/blob/main/SECURITY
 
 ## License
 
-Gronify is licensed under the [MIT License](https://github.com/1solomonwakhungu/gronify/blob/main/LICENSE). Inspired by [tomnomnom/gron](https://github.com/tomnomnom/gron); CLI parsing and color powered by [commander.js](https://github.com/tj/commander.js) and [chalk](https://github.com/chalk/chalk).
+Gronify is $0 / Free / Open Source software licensed under the [MIT License](https://github.com/1solomonwakhungu/gronify/blob/main/LICENSE). Built by [Solomon Wakhungu](https://harlo.dev) ([gronify.harlo.dev](https://gronify.harlo.dev)). Inspired by [tomnomnom/gron](https://github.com/tomnomnom/gron); CLI parsing and color powered by [commander.js](https://github.com/tj/commander.js) and [chalk](https://github.com/chalk/chalk).

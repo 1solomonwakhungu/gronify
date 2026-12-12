@@ -820,6 +820,11 @@
   color: var(--brand-color-success-fg);
 }
 
+.cellHighlight {
+  color: var(--brand-color-accent-primary);
+  font-weight: 600;
+}
+
 .cellFail {
   color: var(--brand-color-danger-fg);
 }
@@ -1028,6 +1033,37 @@
   .guideTable tbody th {
     min-inline-size: 0;
     inline-size: 40%;
+  }
+}
+
+/* Wide text comparison tables wrap cleanly on desktop and stack on mobile. */
+.compareTable {
+  font-family: var(--brand-body-fontFamily);
+}
+
+@media screen and (max-width: 47.99rem) {
+  .compareTable td.matrixCell {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--base-size-4);
+  }
+
+  .compareTable .matrixCell > :first-child {
+    grid-column: 1;
+  }
+}
+
+@media screen and (min-width: 48rem) {
+  .compareTable {
+    min-inline-size: 48rem;
+  }
+
+  .compareTable .matrixCell {
+    white-space: normal;
+  }
+
+  .compareTable tbody th {
+    min-inline-size: 9rem;
+    white-space: nowrap;
   }
 }
 

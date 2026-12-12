@@ -1,6 +1,8 @@
 import { benchmarkFaqAnswer, benchmarkView } from "./benchmark-data";
 import {
   cliVersion,
+  harloUrl,
+  homeUpdatedIsoDate,
   homebrewTapUrl,
   lastReleaseIsoDate,
   nodeRequirement,
@@ -12,6 +14,8 @@ import {
 
 export {
   cliVersion,
+  harloUrl,
+  homeUpdatedIsoDate,
   lastReleaseIsoDate,
   npmPackageUrl,
   repositoryUrl,
@@ -20,9 +24,9 @@ export {
 
 /** The home page <title> and meta description, shared with the JSON-LD below. */
 export const homeTitle =
-  "Gronify: grep, search, and flatten JSON on the command line";
+  "Gronify: streaming JSON grep, gron alternative & JSONL CLI";
 export const homeDescription =
-  "Gronify is an open source CLI that makes nested JSON greppable. It prints every value with its full path, matches text or regex, and streams large files.";
+  "Free, open-source gron alternative and constant memory JSON flattener. Grep nested JSON & JSONL with text or regex, early-stop caps for AI agents, and streaming unflatten.";
 
 export type FaqItem = {
   question: string;
@@ -90,6 +94,22 @@ export const faqs: FaqItem[] = [
     question: "How fast is Gronify compared with gron and fastgron?",
     answer: benchmarkFaqAnswer,
   },
+  {
+    question:
+      "How does Gronify compare to fx, jless, yq, and ripgrep (rg) on raw JSON?",
+    answer:
+      "Each solves a different job. fx and jless are interactive terminal viewers that load a document into RAM so you can fold and browse it by hand; fx also runs JavaScript transforms. yq extends jq-style queries to YAML, TOML, and XML (you can pipe yq -o=json into gronify search). ripgrep (rg) excels at searching across thousands of files in a repo, but on minified single-line JSON it prints the entire multi-MB line and on pretty JSON it cannot show parent paths. Gronify streams JSON and JSONL in constant memory, prints every match with its full path, and stops reading immediately with -m or --limit.",
+  },
+  {
+    question: "Can Gronify search JSONL / NDJSON logs in constant memory?",
+    answer:
+      "Yes. Pass -s, --stream, or --jsonl to gronify flatten or gronify search to stream JSON Lines / NDJSON one record at a time under json[0], json[1], and so on. Combine --jsonl with -m 20 or --count to inspect huge log files or agent transcripts without loading the file into RAM, and pipe matching lines into gronify unflatten to rebuild a valid JSON array.",
+  },
+  {
+    question: "Is Gronify free and open source?",
+    answer:
+      "Yes. Gronify is free and open source under the MIT license; the CLI runs locally with zero telemetry and zero network requests. Install it via npm (npm install -g gronify), run it without installing via npx (npx gronify search payload.json error), or install via Homebrew (brew install 1solomonwakhungu/tap/gronify).",
+  },
 ];
 
 const websiteId = `${siteUrl}/#website`;
@@ -107,7 +127,7 @@ export const siteStructuredData = {
       url: siteUrl,
       name: "Gronify",
       description:
-        "Documentation and benchmarks for Gronify, a command-line tool that flattens and searches JSON.",
+        "Documentation, benchmarks, and interactive playground for Gronify — a free, open-source streaming JSON grep, constant memory JSON flattener, and JSONL CLI tool.",
       inLanguage: "en",
       publisher: {
         "@id": authorId,
@@ -117,16 +137,20 @@ export const siteStructuredData = {
       "@type": "Person",
       "@id": authorId,
       name: "Solomon Wakhungu",
-      url: "https://github.com/1solomonwakhungu",
+      url: harloUrl,
+      sameAs: [harloUrl, "https://github.com/1solomonwakhungu"],
     },
     {
       "@type": ["SoftwareApplication", "SoftwareSourceCode"],
       "@id": softwareId,
       name: "Gronify",
+      alternateName: ["gronify CLI", "gron alternative"],
       url: siteUrl,
       image: `${siteUrl}/opengraph-image`,
       description:
-        "Gronify is an open source command-line tool that flattens nested JSON into one line per value with its full path, searches those lines with plain text or a regular expression, and rebuilds JSON from them. It reads files and stdin as a stream, so multi-gigabyte files work, and it prints numbers exactly as written.",
+        "Streaming gron-style CLI for flattening, searching, and unflattening nested JSON and JSONL/NDJSON in constant memory. Supports plain text and JavaScript regex search with early-stop caps (-m, --limit), preserves 64-bit numbers verbatim, and rebuilds filtered lines back into JSON.",
+      keywords:
+        "gron alternative, streaming JSON grep, JSONL CLI tool, constant memory JSON flattener, grep nested JSON, AI agent JSON tool, ungron, NDJSON, early-stop",
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "Command Line Interface",
       operatingSystem: "macOS, Linux, Windows",
@@ -135,26 +159,33 @@ export const siteStructuredData = {
       softwareVersion: cliVersion,
       softwareRequirements: `Node.js ${nodeRequirement}`,
       featureList: [
-        "Flatten nested JSON into one path = value line per value, in document order",
-        "Read JSON Lines (NDJSON) with -s, --stream, or --jsonl on flatten and search",
-        "Search keys and values with plain text or a regular expression, with no separate grep",
-        "Rebuild JSON from full or grep-filtered gron lines (unflatten, also called ungron)",
-        "Stream files and stdin, so multi-gigabyte input works",
-        "Print numbers exactly as written, including integers above 2^53",
-        "Stop reading the input once a result cap is reached (-m, --limit)",
-        "Sort object keys with --sort so two files compare cleanly with system diff",
+        "Constant-memory byte-level streaming across flatten, search, and document-order unflatten (65 MiB peak RSS on 1 GiB JSON)",
+        "Flatten nested JSON into one path = value line per value in document order",
+        "Stream JSON Lines / NDJSON with -s, --stream, or --jsonl on flatten and search",
+        "Built-in plain text and JavaScript regex search (--regex, -c, -v, --count, --exit-status) with no external grep",
+        "Early-stop result caps (-m / --max-count, --limit) for AI coding agents that stop reading immediately on hit",
+        "Streaming unflatten (ungron) with automatic missing-parent synthesis for filtered gron lines",
+        "Print numbers verbatim without float rounding, including 64-bit integers above 2^53 and trailing zeros",
+        "Sort object keys with --sort (UTF-16 order) so two JSON files compare cleanly with system diff",
       ],
-      dateModified: lastReleaseIsoDate,
+      dateModified: homeUpdatedIsoDate,
       license: `${repositoryUrl}/blob/main/LICENSE`,
       codeRepository: repositoryUrl,
       downloadUrl: npmPackageUrl,
       releaseNotes: `${repositoryUrl}/releases/tag/v${cliVersion}`,
-      sameAs: [repositoryUrl, npmPackageUrl, homebrewTapUrl, skillsUrl],
+      sameAs: [
+        repositoryUrl,
+        npmPackageUrl,
+        homebrewTapUrl,
+        skillsUrl,
+        harloUrl,
+      ],
       isAccessibleForFree: true,
       offers: {
         "@type": "Offer",
         price: "0",
         priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
       },
       author: {
         "@id": authorId,
@@ -173,6 +204,7 @@ export const homeStructuredData = {
       url: siteUrl,
       name: homeTitle,
       description: homeDescription,
+      dateModified: homeUpdatedIsoDate,
       inLanguage: "en",
       isPartOf: {
         "@id": websiteId,

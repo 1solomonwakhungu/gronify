@@ -7,13 +7,14 @@ export const npmPackageUrl = "https://www.npmjs.com/package/gronify";
 export const homebrewTapUrl =
   "https://github.com/1solomonwakhungu/homebrew-tap";
 export const skillsUrl = "https://skills.sh/1solomonwakhungu/gronify";
+export const harloUrl = "https://harlo.dev";
 
-export const cliVersion = "1.4.0";
+export const cliVersion = "1.4.1";
 export const nodeRequirement = "20 or newer";
 export const npmBuildRequirement = "10 or newer";
 export const lastReleaseIsoDate = "2026-11-22";
 /** Date of the last change to the home page copy. Bump it with the copy; the sitemap reads it. */
-export const homeUpdatedIsoDate = "2026-11-22";
+export const homeUpdatedIsoDate = "2026-12-12";
 
 /** Date of the last change to the /playground page or its engine. The sitemap reads it. */
 export const playgroundUpdatedIsoDate = "2026-11-22";

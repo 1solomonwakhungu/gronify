@@ -6,7 +6,12 @@ import posthog from "posthog-js";
 
 import { GronifyLogo } from "./logo";
 import styles from "./page.module.css";
-import { npmPackageUrl, repositoryUrl, skillsUrl } from "./site-config";
+import {
+  harloUrl,
+  npmPackageUrl,
+  repositoryUrl,
+  skillsUrl,
+} from "./site-config";
 
 const navSections = [
   { id: "workflow", label: "Workflow" },
@@ -200,6 +205,9 @@ export function SiteFooter({ onHome = false }: ChromeProps) {
           </Link>
           <Link href="/llms-full.txt" size="small" arrowDirection="none">
             llms-full.txt
+          </Link>
+          <Link href={harloUrl} size="small" arrowDirection="none">
+            harlo.dev
           </Link>
         </Stack>
       </div>
