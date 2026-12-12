@@ -295,6 +295,88 @@ export type MatrixRow = {
   cells: MatrixCell[];
 };
 
+export type BenchmarkSummaryCell = {
+  tool: string;
+  text: string;
+  detail?: string;
+  tone: "highlight" | "default" | "danger" | "muted";
+};
+
+export type BenchmarkSummaryRow = {
+  id: string;
+  workload: string;
+  detail: string;
+  cells: BenchmarkSummaryCell[];
+};
+
+const summaryTools = ["gronify", "gron", "fastgron", "jq"] as const;
+
+function buildSummaryRow(
+  id: string,
+  workloadLabel: string,
+  detail: string,
+): BenchmarkSummaryRow {
+  const entry = workload(id);
+  return {
+    id,
+    workload: workloadLabel,
+    detail,
+    cells: summaryTools.map((tool): BenchmarkSummaryCell => {
+      const row = entry.results.find((candidate) => candidate.tool === tool);
+      if (!row) {
+        return { tool, text: "Not run", tone: "muted" };
+      }
+      if (isMeasured(row)) {
+        return {
+          tool,
+          text: `${formatSeconds(row.seconds)} / ${formatBytes(row.peakRssBytes)}`,
+          tone: tool === "gronify" ? "highlight" : "default",
+        };
+      }
+      const display = statusDisplay(row);
+      return {
+        tool,
+        text: display.label,
+        detail: statusNote(row),
+        tone: display.danger ? "danger" : "muted",
+      };
+    }),
+  };
+}
+
+const summaryRows: BenchmarkSummaryRow[] = [
+  buildSummaryRow(
+    flattenBigId,
+    `Flatten ${bigLabel} JSON`,
+    "Full stream to /dev/null",
+  ),
+  buildSummaryRow(
+    searchBigId,
+    `Search ${bigLabel} JSON (count)`,
+    "Case-sensitive full-file match count",
+  ),
+  buildSummaryRow(
+    unflattenBigId,
+    `Unflatten ${formatBytes(workload(unflattenBigId).inputBytes)} gron`,
+    "Rebuild compact JSON from gron lines",
+  ),
+  buildSummaryRow(
+    "capped-flatten-records-1000mb",
+    `First 10 lines (${bigLabel} JSON)`,
+    "Early-stop cap (--limit 10 vs | head -n 10)",
+  ),
+  buildSummaryRow(
+    "capped-search-records-1000mb",
+    `First 10 matches (${bigLabel} JSON)`,
+    "Early-stop cap (-m 10 vs | grep -m 10)",
+  ),
+  buildSummaryRow(
+    "flatten-deep-50000",
+    "50,000 levels deep JSON",
+    "Iterative nesting without stack overflow",
+  ),
+];
+
 const records = data.workloads.filter((w) =>
   /^(flatten|search|unflatten)-records-/.test(w.id),
 );
@@ -427,6 +509,11 @@ export const benchmarkView = {
   tiePercent,
   environment,
   barBlocks,
+  summaryTools: summaryTools.map((tool) => ({
+    key: tool,
+    label: displayTool(tool),
+  })),
+  summaryRows,
   wins,
   losses,
   matrixNote:

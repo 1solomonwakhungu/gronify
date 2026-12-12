@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import type {
   BarBlock,
   BarRow,
+  BenchmarkSummaryCell,
   BenchmarkView,
   MatrixCell,
   Point,
@@ -141,6 +142,32 @@ function PointList({ title, points }: { title: string; points: Point[] }) {
   );
 }
 
+function SummaryCellView({
+  cell,
+  label,
+}: {
+  cell: BenchmarkSummaryCell;
+  label: string;
+}) {
+  const toneClass =
+    cell.tone === "highlight"
+      ? styles.cellHighlight
+      : cell.tone === "danger"
+        ? styles.cellFail
+        : cell.tone === "muted"
+          ? styles.cellNa
+          : undefined;
+
+  return (
+    <td className={styles.matrixCell} data-label={label} role="cell">
+      <span className={toneClass}>{cell.text}</span>
+      {cell.detail ? (
+        <span className={styles.matrixDetail}>{cell.detail}</span>
+      ) : null}
+    </td>
+  );
+}
+
 export function Benchmarks({
   view,
   reproduce,
@@ -156,6 +183,8 @@ export function Benchmarks({
     matrix,
     matrixNote,
     matrixTools,
+    summaryRows,
+    summaryTools,
     tiePercent,
     timeoutSeconds,
     wins,
@@ -182,6 +211,71 @@ export function Benchmarks({
             .
           </SectionIntro.Description>
         </SectionIntro>
+      </Section>
+
+      <Section paddingBlockStart="normal" paddingBlockEnd="none">
+        <Grid>
+          <Grid.Column span={12}>
+            <div className={styles.gridFrame}>
+              <div className={styles.gridCell}>
+                <Heading as="h3" size="6">
+                  Reproducible cross-tool benchmark table (wall time / peak RSS)
+                </Heading>
+                <Text as="p" size="200" variant="muted">
+                  Measured {environment.date} on {environment.machine} (
+                  {environment.os}, Node.js {environment.node},{" "}
+                  {environment.statistic} of 3 runs, 8 GiB memory guard,{" "}
+                  {timeoutSeconds} s timeout). Lower is better.
+                </Text>
+                <div
+                  className={styles.tableScroll}
+                  role="region"
+                  aria-label="Cross-tool benchmark summary table"
+                  tabIndex={0}
+                >
+                  <table className={styles.matrix} role="table">
+                    <caption className={styles.srOnly}>
+                      Measured wall time and peak RSS for Gronify, gron,
+                      fastgron, jq --stream, and jaq across 1 GiB and deeply
+                      nested JSON workloads
+                    </caption>
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">
+                          Workload
+                        </th>
+                        {summaryTools.map((tool) => (
+                          <th key={tool.key} scope="col" role="columnheader">
+                            <code>{tool.label}</code>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      {summaryRows.map((row) => (
+                        <tr key={row.id} role="row">
+                          <th scope="row" role="rowheader">
+                            {row.workload}
+                            <span className={styles.matrixDetail}>
+                              {row.detail}
+                            </span>
+                          </th>
+                          {row.cells.map((cell, index) => (
+                            <SummaryCellView
+                              key={summaryTools[index].key}
+                              cell={cell}
+                              label={summaryTools[index].label}
+                            />
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </Grid.Column>
+        </Grid>
       </Section>
 
       <Section paddingBlockStart="normal" paddingBlockEnd="none">

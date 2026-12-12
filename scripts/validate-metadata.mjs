@@ -415,7 +415,9 @@ if (
     .join("\n");
   const anchors = new Set(
     Array.from(
-      llmsTxt.matchAll(/https:\/\/gronify\.vercel\.app\/#([a-z0-9-]+)/g),
+      llmsTxt.matchAll(
+        /https:\/\/gronify\.(?:harlo\.dev|vercel\.app)\/#([a-z0-9-]+)/g,
+      ),
       (match) => match[1],
     ),
   );

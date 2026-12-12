@@ -24,6 +24,7 @@ import styles from "./page.module.css";
 import { SiteFooter, SiteHeader } from "./site-chrome";
 import {
   cliVersion,
+  homeUpdatedIsoDate,
   nodeRequirement,
   npmBuildRequirement,
   repositoryUrl,
@@ -41,6 +42,194 @@ const heroTranscript: TerminalLine[] = [
   { kind: "output", text: 'json.service.status = "degraded"' },
   { kind: "output", text: 'json.deployments[0].version = "2026.05.22"' },
   { kind: "output", text: 'json.deployments[1].version = "2026.05.21"' },
+];
+
+const specRows: { label: string; value: string; code?: boolean }[] = [
+  {
+    label: "Category",
+    value: "Streaming JSON and JSONL CLI (gron-style flatten, search, and unflatten)",
+  },
+  {
+    label: "Pricing & license",
+    value: "$0 / Free / Open Source (MIT License) · 100% local · zero telemetry",
+  },
+  {
+    label: "Release & status",
+    value: `v${cliVersion} · Updated 2026 (${homeUpdatedIsoDate}) · Node.js ${nodeRequirement}`,
+  },
+  {
+    label: "Zero-install run (npx)",
+    value: 'npx gronify search payload.json "error"',
+    code: true,
+  },
+  {
+    label: "Install via npm",
+    value: "npm install -g gronify",
+    code: true,
+  },
+  {
+    label: "Install via Homebrew",
+    value: "brew install 1solomonwakhungu/tap/gronify",
+    code: true,
+  },
+  {
+    label: "Install AI agent skills",
+    value: "npx skills add 1solomonwakhungu/gronify",
+    code: true,
+  },
+  {
+    label: "Platforms",
+    value:
+      "macOS, Linux, and Windows (PowerShell & cmd) — no external grep required",
+  },
+  {
+    label: "Streaming & memory",
+    value:
+      "Constant-memory byte-level streaming across flatten, search, and document-order unflatten (65 MiB peak RSS on 1 GiB JSON; avoids Node ERR_STRING_TOO_LONG)",
+  },
+  {
+    label: "JSON & JSONL / NDJSON",
+    value:
+      "Strict JSON documents and streaming JSON Lines / NDJSON (-s, --stream, --jsonl) from files or stdin",
+  },
+  {
+    label: "Search & early-stop caps",
+    value:
+      "Built-in plain text and JavaScript regex (--regex, -c, -v, --count, --exit-status) with early-stop caps (-m / --max-count, --limit) that stop reading immediately",
+  },
+  {
+    label: "Unflatten & key sorting",
+    value:
+      "Streaming unflatten (ungron) with automatic missing-parent synthesis for filtered lines; --sort orders keys (UTF-16) for clean comparison with system diff",
+  },
+  {
+    label: "Exact numbers",
+    value:
+      "Preserves 64-bit integers (12345678901234567890), trailing zeros (1.10), -0, and exponents verbatim without float rounding",
+  },
+  {
+    label: "Browser playground",
+    value:
+      "https://gronify.harlo.dev/playground (client-side up to 2 MB; zero server upload)",
+  },
+];
+
+type IncumbentRow = {
+  tool: string;
+  highlight?: boolean;
+  streaming: string;
+  jsonl: string;
+  searchAndCaps: string;
+  unflatten: string;
+  tradeoffs: string;
+};
+
+const incumbentRows: IncumbentRow[] = [
+  {
+    tool: "Gronify",
+    highlight: true,
+    streaming:
+      "Constant-memory streaming (65 MiB RSS on 1 GiB JSON; 97 MiB on 2.24 GiB unflatten)",
+    jsonl: "Yes (-s, --stream, --jsonl)",
+    searchAndCaps:
+      "Built-in plain text & JS regex + early-stop (-m, --limit, --count, --exit-status)",
+    unflatten: "Yes, streaming with auto parent synthesis",
+    tradeoffs:
+      "Constant-memory gron alternative with built-in regex and early-stop caps via npm/Homebrew. Trade-off: requires Node.js 20+; no query/transform language or built-in URL fetch.",
+  },
+  {
+    tool: "gron (Go)",
+    streaming:
+      "Loads whole document into RAM (3.74 GiB on 100 MB; OOM >8 GiB on 1 GiB)",
+    jsonl: "Yes (-s)",
+    searchAndCaps: "None (pipe to grep; parses full document before printing)",
+    unflatten: "Yes (-u), but OOM on 10 MB+ array gron",
+    tradeoffs:
+      "Standalone Go binary with URL fetch and sorted output by default on small files. Latest release v0.7.1 (April 2022).",
+  },
+  {
+    tool: "fastgron (C++)",
+    streaming:
+      "Buffers whole file in RAM (1.85 GiB on 1 GiB flatten; 7.46 GiB on 2.24 GiB unflatten)",
+    jsonl: "Yes (-s)",
+    searchAndCaps:
+      "Fixed-string -F and path queries (pipe to grep for regex)",
+    unflatten: "Yes (-u), high RAM on multi-GB files",
+    tradeoffs:
+      "Fastest raw single-pass flatten (1.78 s on 1 GiB) when files fit in RAM; native C++ binary with URL fetch.",
+  },
+  {
+    tool: "jq",
+    streaming:
+      "Loads full doc by default; jq --stream uses 3 MiB RSS (55.7 s on 1 GiB)",
+    jsonl: "Yes (native multi-doc)",
+    searchAndCaps:
+      "Filter syntax (paths(), test()); pipe to grep -m or head for caps",
+    unflatten: "No gron input (fromstream reads jq stream events)",
+    tradeoffs:
+      "Better than Gronify when you already know the schema and need to reshape, map, aggregate, or transform JSON.",
+  },
+  {
+    tool: "fx",
+    streaming: "Loads document into RAM for interactive viewing",
+    jsonl: "Yes (streaming JS mode)",
+    searchAndCaps:
+      "Interactive terminal search and JS expressions; not a constant-memory path grep CLI",
+    unflatten: "No (transforms via JavaScript)",
+    tradeoffs:
+      "Great for interactive terminal browsing and quick JS transforms on small-to-medium payloads.",
+  },
+  {
+    tool: "jless / yq",
+    streaming:
+      "jless: interactive pager in RAM; yq: loads YAML/JSON document in RAM",
+    jsonl: "jless: limited; yq: multi-doc YAML/JSON",
+    searchAndCaps: "jless: interactive regex TUI; yq: jq-style expressions",
+    unflatten: "No gron unflatten",
+    tradeoffs:
+      "Pick jless for keyboard-driven tree folding; pick yq for YAML, TOML, and XML (pipe yq -o=json into Gronify).",
+  },
+  {
+    tool: "ripgrep (rg) on raw JSON",
+    streaming: "Fast byte stream (no JSON parser)",
+    jsonl: "Raw text lines only (no JSON path awareness)",
+    searchAndCaps:
+      "Very fast regex + -m, but minified JSON dumps the entire multi-MB line",
+    unflatten: "No",
+    tradeoffs:
+      "Best for searching across thousands of files in a repo. Trade-off: no parent JSON paths and unusable on minified single-line JSON.",
+  },
+];
+
+const incumbentPairingRecipes: TerminalLine[] = [
+  {
+    kind: "command",
+    text: '# 1. Find the exact path with Gronify, then reshape with jq',
+  },
+  {
+    kind: "command",
+    text: 'gronify search deploys.json "failed" -m 5',
+  },
+  {
+    kind: "command",
+    text: "jq -r '.data.projects[].envs[] | select(.deploy.status == \"failed\") | .name' deploys.json",
+  },
+  {
+    kind: "command",
+    text: "# 2. Search YAML via yq piped into Gronify",
+  },
+  {
+    kind: "command",
+    text: 'yq -o=json k8s-manifest.yaml | gronify search --regex "image|replicas"',
+  },
+  {
+    kind: "command",
+    text: "# 3. Stream-search JSONL logs with early-stop and rebuild valid JSON",
+  },
+  {
+    kind: "command",
+    text: 'gronify search --jsonl app.jsonl -m 10 "timeout" | gronify --pretty unflatten',
+  },
 ];
 
 const rivers = [
@@ -494,16 +683,16 @@ export function Home({ faqs, facts, benchmarks }: HomeProps) {
               trailingComponent={HeroInstallCommand}
             >
               <Hero.Label>
-                v{cliVersion} · Open source CLI · MIT license
+                v{cliVersion} · $0 Free &amp; Open Source (MIT) · Updated 2026
               </Hero.Label>
               <Hero.Heading>
-                A gron-style CLI to search and flatten nested JSON.
+                A streaming gron alternative to grep nested JSON and JSONL.
               </Hero.Heading>
               <Hero.Description>
-                Gronify is a gron-style CLI that prints every JSON value on its
-                own line with its full path, searches those lines by plain text
-                or regex, and turns them back into JSON. It streams, so a
-                multi-gigabyte file never has to fit in memory.
+                Gronify flattens nested JSON and JSONL into one greppable line
+                per value in constant memory, searches keys and values with
+                plain text or regex using early-stop caps, and unflattens
+                filtered lines back into JSON.
               </Hero.Description>
               <Hero.ButtonGroup>
                 <Button as="a" href="#install" variant="primary">
@@ -526,6 +715,84 @@ export function Home({ faqs, facts, benchmarks }: HomeProps) {
             />
           </div>
         </div>
+
+        <Section
+          id="specs"
+          paddingBlockStart="spacious"
+          paddingBlockEnd="none"
+        >
+          <SectionIntro align="center" fullWidth>
+            <SectionIntro.Label>Specifications · Updated 2026</SectionIntro.Label>
+            <SectionIntro.Heading size="3">
+              Gronify at a glance: specs, pricing, and install commands.
+            </SectionIntro.Heading>
+            <SectionIntro.Description>
+              Every core capability, platform requirement, and zero-install
+              command for Gronify — a free, open-source gron alternative and
+              streaming JSON grep CLI built for multi-gigabyte JSON, JSONL logs,
+              and AI coding agents.
+            </SectionIntro.Description>
+          </SectionIntro>
+        </Section>
+
+        <Section paddingBlockStart="normal" paddingBlockEnd="none">
+          <Grid>
+            <Grid.Column span={12}>
+              <div className={styles.gridFrame}>
+                <div className={styles.gridCell}>
+                  <div
+                    className={styles.tableScroll}
+                    role="region"
+                    aria-label="Gronify technical specifications and install commands"
+                    tabIndex={0}
+                  >
+                    <table
+                      className={`${styles.matrix} ${styles.guideTable}`}
+                      role="table"
+                    >
+                      <caption className={styles.srOnly}>
+                        Gronify technical specifications, pricing, install
+                        commands, and streaming capabilities (Updated 2026)
+                      </caption>
+                      <thead role="rowgroup">
+                        <tr role="row">
+                          <th scope="col" role="columnheader">
+                            Specification
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Details
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody role="rowgroup">
+                        {specRows.map((row) => (
+                          <tr key={row.label} role="row">
+                            <th scope="row" role="rowheader">
+                              {row.label}
+                            </th>
+                            <td
+                              className={styles.matrixCell}
+                              data-label="Details"
+                              role="cell"
+                            >
+                              {row.code ? (
+                                <code className={styles.wrapAnywhere}>
+                                  {row.value}
+                                </code>
+                              ) : (
+                                row.value
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </Grid.Column>
+          </Grid>
+        </Section>
 
         <Section
           id="workflow"
@@ -593,19 +860,137 @@ export function Home({ faqs, facts, benchmarks }: HomeProps) {
           <SectionIntro align="center" fullWidth>
             <SectionIntro.Label>Comparison</SectionIntro.Label>
             <SectionIntro.Heading size="3">
-              Gronify vs jq, gron, fastgron, and plain grep.
+              Gronify vs gron, fastgron, jq, fx, jless / yq, and ripgrep.
             </SectionIntro.Heading>
             <SectionIntro.Description>
-              Use jq when you know the path and want to transform data. Use
-              Gronify to find the path, keep numbers exact, search a file too
-              large to load, or line up two files for diff. Measured time and
-              memory for the same tools are in the{" "}
+              Use jq when you know the path and want to transform data, fx or
+              jless for interactive terminal browsing, yq for YAML/TOML, and
+              ripgrep across thousands of files. Use Gronify to grep nested JSON
+              or JSONL in constant memory, stop early with -m / --limit, keep
+              numbers exact, or line up two files for diff. Measured time and
+              memory are in the{" "}
               <a className={styles.inlineLink} href="#benchmarks">
                 benchmarks below
               </a>
               .
             </SectionIntro.Description>
           </SectionIntro>
+        </Section>
+
+        <Section paddingBlockStart="normal" paddingBlockEnd="none">
+          <Grid>
+            <Grid.Column span={12}>
+              <div className={styles.gridFrame}>
+                <div className={styles.gridCell}>
+                  <Heading as="h3" size="6">
+                    Feature and trade-off comparison (Updated 2026)
+                  </Heading>
+                  <Text as="p" size="200" variant="muted">
+                    Honest comparison across streaming memory on multi-GB files,
+                    JSONL/NDJSON support, built-in regex and early-stop caps,
+                    unflatten support, and where each incumbent wins.
+                  </Text>
+                  <div
+                    className={styles.tableScroll}
+                    role="region"
+                    aria-label="Comparison of Gronify against gron, fastgron, jq, fx, jless, yq, and ripgrep"
+                    tabIndex={0}
+                  >
+                    <table
+                      className={`${styles.matrix} ${styles.compareTable}`}
+                      role="table"
+                    >
+                      <caption className={styles.srOnly}>
+                        Comparison of Gronify against gron, fastgron, jq, fx,
+                        jless, yq, and ripgrep on streaming memory, JSONL,
+                        regex, early-stop caps, unflatten, and trade-offs
+                      </caption>
+                      <thead role="rowgroup">
+                        <tr role="row">
+                          <th scope="col" role="columnheader">
+                            Tool
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Streaming / huge files
+                          </th>
+                          <th scope="col" role="columnheader">
+                            JSONL / NDJSON
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Regex &amp; early-stop
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Unflatten
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Best use &amp; honest trade-offs
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody role="rowgroup">
+                        {incumbentRows.map((row) => (
+                          <tr key={row.tool} role="row">
+                            <th scope="row" role="rowheader">
+                              <span
+                                className={
+                                  row.highlight
+                                    ? styles.cellHighlight
+                                    : undefined
+                                }
+                              >
+                                {row.tool}
+                              </span>
+                            </th>
+                            <td
+                              className={styles.matrixCell}
+                              data-label="Streaming / huge files"
+                              role="cell"
+                            >
+                              {row.streaming}
+                            </td>
+                            <td
+                              className={styles.matrixCell}
+                              data-label="JSONL / NDJSON"
+                              role="cell"
+                            >
+                              {row.jsonl}
+                            </td>
+                            <td
+                              className={styles.matrixCell}
+                              data-label="Regex & early-stop"
+                              role="cell"
+                            >
+                              {row.searchAndCaps}
+                            </td>
+                            <td
+                              className={styles.matrixCell}
+                              data-label="Unflatten"
+                              role="cell"
+                            >
+                              {row.unflatten}
+                            </td>
+                            <td
+                              className={styles.matrixCell}
+                              data-label="Best use & honest trade-offs"
+                              role="cell"
+                            >
+                              {row.tradeoffs}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Box paddingBlockStart={16}>
+                    <Terminal
+                      label="Pairing Gronify with jq, yq, and JSONL log streams"
+                      lines={incumbentPairingRecipes}
+                    />
+                  </Box>
+                </div>
+              </div>
+            </Grid.Column>
+          </Grid>
         </Section>
 
         <Section paddingBlockStart="normal" paddingBlockEnd="none">

@@ -6,7 +6,10 @@
 User-agent: *
 Allow: /
 
-# AI search crawlers
+# Search and AI search crawlers
+User-agent: Googlebot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 
