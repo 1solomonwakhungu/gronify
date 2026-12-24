@@ -8,9 +8,9 @@ import { transcript, type Guide } from "../types";
 // 2026-11-05 on Gronify 1.3.1).
 export const gronAlternative: Guide = {
   slug: "gron-alternative",
-  title: "gron alternatives: gron vs fastgron vs Gronify compared",
+  title: "gron vs fastgron vs Gronify (2026): Speed, Memory & npm",
   description:
-    "gron, fastgron and Gronify compared with dates: latest releases, install methods, output format, speed, memory on large files, npm and Windows support.",
+    "Is gron still maintained? Compare gron, fastgron, and Gronify on constant-memory streaming, multi-GB JSONL, Windows/npm install, and output compatibility.",
   h1: "gron alternatives: gron, fastgron and Gronify compared",
   lede: "This page compares gron with two alternatives that print the same `json.path = value` lines. [fastgron](https://github.com/adamritter/fastgron) is a C++ tool that flattened every record file from 1 MB to 1 GB faster than the other two in our benchmark. Gronify is a Node.js CLI that installs with `npm install -g gronify` and streams its input, so its memory use barely moves between a 1 MB file and a 1 GB one. [gron](https://github.com/tomnomnom/gron) still runs and has the widest packaging; its latest release is from April 2022. The facts below were checked against gron 0.7.1, fastgron 0.7.7, and Gronify 1.4.0 (benchmark figures are from the 2026-11-05 sweep on Gronify 1.3.1).",
   published: "2026-11-12",

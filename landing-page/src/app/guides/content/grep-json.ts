@@ -4,9 +4,9 @@ import { transcript, type Guide } from "../types";
 // gzip, and curl) run against the orders.json shown in the first transcript.
 export const grepJson: Guide = {
   slug: "grep-json",
-  title: "How to grep JSON: search nested JSON from the command line",
+  title: "How to Grep JSON (Nested & Minified) on the Command Line",
   description:
-    "Plain grep prints a whole minified line or a key with no parent. Flatten JSON to one path per line and filter it with gronify search to locate each match.",
+    "Plain grep breaks on minified and nested JSON. Flatten any file or curl pipe to one path per line, regex-search keys or values, and pipe straight to jq.",
   h1: "How to grep nested JSON from the command line",
   lede: "To grep JSON, flatten it first so that every value sits on its own line next to its full path, then filter those lines. `gronify search orders.json pending` does both in one streaming pass and prints each match as `json.path = value`, so you can see where in the document the match lives.",
   published: "2026-11-12",

@@ -24,9 +24,9 @@ export {
 
 /** The home page <title> and meta description, shared with the JSON-LD below. */
 export const homeTitle =
-  "Gronify: streaming JSON grep, gron alternative & JSONL CLI";
+  "Gronify: Grep Multi-GB JSON & JSONL in Constant Memory";
 export const homeDescription =
-  "Free, open-source gron alternative and constant memory JSON flattener. Grep nested JSON & JSONL with text or regex, early-stop caps for AI agents, and streaming unflatten.";
+  "Open-source streaming gron alternative for huge JSON & NDJSON files. Flatten, regex-grep, and unflatten nested JSON from npm or Homebrew with zero OOM.";
 
 export type FaqItem = {
   question: string;
