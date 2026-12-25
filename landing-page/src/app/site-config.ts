@@ -9,12 +9,12 @@ export const homebrewTapUrl =
 export const skillsUrl = "https://skills.sh/1solomonwakhungu/gronify";
 export const harloUrl = "https://harlo.dev";
 
-export const cliVersion = "1.4.1";
+export const cliVersion = "1.4.2";
 export const nodeRequirement = "20 or newer";
 export const npmBuildRequirement = "10 or newer";
-export const lastReleaseIsoDate = "2026-11-22";
+export const lastReleaseIsoDate = "2026-12-25";
 /** Date of the last change to the home page copy. Bump it with the copy; the sitemap reads it. */
-export const homeUpdatedIsoDate = "2026-12-23";
+export const homeUpdatedIsoDate = "2026-12-25";
 
 /** Date of the last change to the /playground page or its engine. The sitemap reads it. */
 export const playgroundUpdatedIsoDate = "2026-11-22";
