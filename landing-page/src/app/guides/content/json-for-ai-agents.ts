@@ -6,9 +6,9 @@ import { transcript, type Guide } from "../types";
 // install was run with skills 1.8.1 in an empty project directory.
 export const jsonForAiAgents: Guide = {
   slug: "json-for-ai-agents",
-  title: "Search Large JSON in Claude Code & AI Agents (Low Tokens)",
+  title: "Search large JSON in Claude Code and Codex (low tokens)",
   description:
-    "Stop Claude Code or Codex from blowing context on huge JSON files. Inspect shape, count hits, and cap output with Gronify CLI and copy-paste agent rules.",
+    "Keep Claude Code and Codex from reading multi-MB JSON files whole. Count matches, print a capped sample with gronify search -m, and install the agent skill.",
   h1: "Let a coding agent search large JSON without reading it all",
   lede: "A coding agent that opens a large JSON file whole fills its context window with records it never needed. Have it run `gronify search events.json error --count` and then `gronify search events.json error -m 5` instead: the first prints one number, and the second prints five `path = value` lines and stops reading the file.",
   published: "2026-11-12",
