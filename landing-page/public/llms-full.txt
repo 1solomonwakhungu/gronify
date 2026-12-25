@@ -1,6 +1,6 @@
 # Gronify
 
-> Gronify (`v1.4.1`, MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints every value on its own line with its full path, filters those lines by plain text or regex with early-stop caps, and turns them back into JSON.
+> Gronify (`v1.4.2`, MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints every value on its own line with its full path, filters those lines by plain text or regex with early-stop caps, and turns them back into JSON.
 
 Gronify is a gron-style CLI written in TypeScript and installed with `npm install -g gronify`, run without installing via `npx gronify search payload.json "error"`, or installed via Homebrew with `brew install 1solomonwakhungu/tap/gronify`. `flatten` prints one `json.path = value` line per value, `search` flattens and filters in one pass with plain text or a JavaScript regular expression, and `unflatten` (`ungron`) rebuilds JSON from gron lines. Search is built in, so no `grep` is needed.
 
@@ -8,7 +8,7 @@ The CLI reads from files or stdin and writes to stdout or atomically to `-o <fil
 
 Use Gronify when a large or unfamiliar JSON payload turns up in a CI log, an API response, a support bundle, or generated config, and you need to find a key or value before you know the schema. Use `jq` once you know the path and want to transform data.
 
-The project is $0 / Free / Open Source under the MIT license. The current release is 1.4.1 (2026-11-22; documentation updated 2026-12-12). Official website: <https://gronify.harlo.dev>. Creator site: <https://harlo.dev>.
+The project is $0 / Free / Open Source under the MIT license. The current release is 1.4.2 (2026-12-25; documentation updated 2026-12-12). Official website: <https://gronify.harlo.dev>. Creator site: <https://harlo.dev>.
 
 ## Features
 

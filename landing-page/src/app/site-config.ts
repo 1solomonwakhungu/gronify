@@ -9,7 +9,7 @@ export const homebrewTapUrl =
 export const skillsUrl = "https://skills.sh/1solomonwakhungu/gronify";
 export const harloUrl = "https://harlo.dev";
 
-export const cliVersion = "1.4.1";
+export const cliVersion = "1.4.2";
 export const nodeRequirement = "20 or newer";
 export const npmBuildRequirement = "10 or newer";
 export const lastReleaseIsoDate = "2026-11-22";

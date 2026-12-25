@@ -1,6 +1,6 @@
 # Gronify
 
-> Gronify (`v1.4.1`, MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints every value on its own line with its full path, filters those lines by plain text or regex with early-stop caps, and turns them back into JSON.
+> Gronify (`v1.4.2`, MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints every value on its own line with its full path, filters those lines by plain text or regex with early-stop caps, and turns them back into JSON.
 
 Gronify is a gron-style CLI written in TypeScript, installed via `npm install -g gronify`, run zero-install with `npx gronify search payload.json "error"`, or installed via Homebrew with `brew install 1solomonwakhungu/tap/gronify`. `flatten` prints one `json.path = value` line per value, `search` flattens and filters in one pass with plain text or a JavaScript regular expression, and `unflatten` (`ungron`) rebuilds JSON from gron lines. Search is built in, so no `grep` is needed.
 
@@ -14,7 +14,7 @@ The project is $0 / Free / Open Source under the MIT license, requires Node.js 2
 
 ## Documentation
 
-- [Specifications, pricing, and install commands](https://gronify.harlo.dev/#specs): Literal spec sheet for Gronify v1.4.1 (Updated 2026): `$0 / Free / Open Source (MIT)`, `npm`, `npx`, Homebrew, Agent Skills, constant-memory streaming, JSONL, early-stop caps, and exact numbers.
+- [Specifications, pricing, and install commands](https://gronify.harlo.dev/#specs): Literal spec sheet for Gronify v1.4.2 (Updated 2026): `$0 / Free / Open Source (MIT)`, `npm`, `npx`, Homebrew, Agent Skills, constant-memory streaming, JSONL, early-stop caps, and exact numbers.
 - [Core workflow: flatten, search, unflatten](https://gronify.harlo.dev/#workflow): Print JSON as greppable `path = value` lines, filter them, and rebuild valid JSON.
 - [Comparison: gron, fastgron, jq, fx, jless / yq, and ripgrep](https://gronify.harlo.dev/#compare): Honest feature and trade-off table comparing Gronify against `gron`, `fastgron`, `jq`, `fx`, `jless`, `yq`, and `ripgrep` (`rg`), plus copy-paste pairing recipes.
 - [AI coding agents](https://gronify.harlo.dev/#agents): Count matches first (`--count`), stop reading early (`-m`, `--limit`), branch on `--exit-status`, and install the Gronify agent skills (`gronify-json-flatten-search`, `large-json-search`, `jsonl-ndjson-log-search`, `json-compare-sorted-diff`, `openapi-lockfile-json-search`, `json-path-to-jq-and-unflatten`).
