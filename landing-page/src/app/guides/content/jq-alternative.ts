@@ -6,9 +6,9 @@ import { transcript, type Guide } from "../types";
 // on 2026-11-12.
 export const jqAlternative: Guide = {
   slug: "jq-alternative",
-  title: "jq alternatives for exploring unknown JSON (2026 guide)",
+  title: "jq alternatives for exploring unknown JSON | Gronify",
   description:
-    "Compare Gronify, gron, fx, jless, and yq on unfamiliar JSON. Print every key path in one command, find the field you need, then write the exact jq filter.",
+    "Compare Gronify, gron, jaq, fx, and jless when exploring unfamiliar JSON. Print every key path in one command, locate a value, then write your jq filter.",
   h1: "A jq alternative for exploring JSON you do not know yet",
   lede: 'Gronify does not replace jq: [jq](https://github.com/jqlang/jq) is the right tool for reshaping, filtering, and computing over JSON whose structure you already know. The alternative is for the step before that, when a payload is new to you and you need to learn where things are. `gronify search deploys.json failed` prints `json.data.projects[0].envs[0].deploy.status = "failed"`, the full path next to the value, and that path is what the jq filter is written from.',
   published: "2026-11-12",
