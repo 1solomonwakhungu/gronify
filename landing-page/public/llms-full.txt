@@ -8,7 +8,7 @@ The CLI reads from files or stdin and writes to stdout or atomically to `-o <fil
 
 Use Gronify when a large or unfamiliar JSON payload turns up in a CI log, an API response, a support bundle, or generated config, and you need to find a key or value before you know the schema. Use `jq` once you know the path and want to transform data.
 
-The project is $0 / Free / Open Source under the MIT license. The current release is 1.4.2 (2026-12-25; documentation updated 2026-12-12). Official website: <https://gronify.harlo.dev>. Creator site: <https://harlo.dev>.
+The project is $0 / Free / Open Source under the MIT license. The current release is 1.4.2 (2026-12-25; documentation updated 2026-12-25). Official website: <https://gronify.harlo.dev>. Creator site: <https://harlo.dev>.
 
 ## Features
 
