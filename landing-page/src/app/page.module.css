@@ -229,6 +229,20 @@
   animation: heroIn var(--duration-very-slow) var(--ease-in-out) backwards;
 }
 
+/* The label never wraps by default, which pushes the heading off small screens.
+   The cursor block follows the last word. */
+@media screen and (max-width: 47.99rem) {
+  .heroLabel span {
+    display: inline;
+    white-space: normal;
+  }
+
+  .heroLabel [aria-hidden] {
+    display: inline-block;
+    margin-inline-start: var(--base-size-6);
+  }
+}
+
 @keyframes heroIn {
   from {
     opacity: 0;
@@ -392,18 +406,18 @@
   margin-inline-start: auto;
 }
 
-/* Below 48rem only Guides stays in the bar; section links need the room. */
+/* Below 56rem only page links stay in the bar; section links need the room. */
 .navSectionLink {
   display: none;
 }
 
-@media screen and (min-width: 48rem) {
+@media screen and (min-width: 56rem) {
   .navSectionLink {
     display: inline;
   }
 }
 
-@media screen and (min-width: 64rem) {
+@media screen and (min-width: 72rem) {
   .navLinks {
     gap: var(--base-size-24);
   }
@@ -419,7 +433,7 @@
   transition: color var(--duration-quick) var(--ease-smooth-out);
 }
 
-@media screen and (min-width: 64rem) {
+@media screen and (min-width: 72rem) {
   .navLink {
     font-size: var(--brand-text-size-200);
   }
@@ -436,8 +450,15 @@
 }
 
 /* "View on GitHub" shortens to "GitHub" where the bar would overflow. */
-@media screen and (max-width: 23.99rem) {
+@media screen and (max-width: 27.99rem) {
   .navButtonLong {
+    display: none;
+  }
+}
+
+/* The narrowest bars keep the logo and drop the name beside it. */
+@media screen and (max-width: 23.99rem) {
+  .wordmarkText {
     display: none;
   }
 }
