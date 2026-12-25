@@ -73,9 +73,11 @@ body {
   }
 }
 
-/* Anchor targets sit below the fixed navigation bar. */
+/* Anchor targets sit below the navigation bar, which reports its height. */
 [id] {
-  scroll-margin-block-start: var(--base-size-80);
+  scroll-margin-block-start: calc(
+    var(--site-header-height, var(--base-size-64)) + var(--base-size-16)
+  );
 }
 
 code {
