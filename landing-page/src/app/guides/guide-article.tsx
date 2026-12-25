@@ -242,8 +242,6 @@ export function GuideShell({
       />
 
       <main id="top">
-        <Box paddingBlockStart={64} />
-
         {children}
 
         <CTABanner align="center" hasGridLines className={styles.ctaBanner}>

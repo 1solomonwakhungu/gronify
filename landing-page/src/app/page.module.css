@@ -347,11 +347,12 @@
   outline-offset: var(--base-size-4);
 }
 
-/* Navigation: Gronify wordmark, section links, one trailing action. */
+/* Navigation: Gronify wordmark, section links, one trailing action. It wraps
+   when the reader enlarges text, so it holds its own space above the page. */
 .navBar {
-  position: fixed;
+  position: sticky;
   inset-block-start: 0;
-  inset-inline: 0;
+  margin-block-end: calc(-1 * var(--brand-borderWidth-thin));
   z-index: 100;
   background-color: var(--brand-color-canvas-default);
   border-block-end: var(--brand-borderWidth-thin) solid
@@ -360,12 +361,14 @@
 
 .navBarInner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--base-size-16);
+  column-gap: var(--base-size-16);
   max-inline-size: var(--gronify-content-max-width);
   margin-inline: auto;
   padding-inline: var(--base-size-16);
-  block-size: var(--base-size-64);
+  padding-block: var(--base-size-8);
+  min-block-size: var(--base-size-64);
 }
 
 @media screen and (min-width: 48rem) {
@@ -376,7 +379,7 @@
 
 @media screen and (min-width: 64rem) {
   .navBarInner {
-    gap: var(--base-size-24);
+    column-gap: var(--base-size-24);
     padding-inline: var(--base-size-40);
   }
 }
@@ -389,6 +392,7 @@
   text-decoration: none;
   border-radius: var(--brand-borderRadius-small);
   flex-shrink: 0;
+  margin-inline-end: auto;
 }
 
 .wordmarkText {
@@ -403,7 +407,6 @@
   display: flex;
   align-items: center;
   gap: var(--base-size-12);
-  margin-inline-start: auto;
 }
 
 /* Below 56rem only page links stay in the bar; section links need the room. */
