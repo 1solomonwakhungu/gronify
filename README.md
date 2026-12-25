@@ -23,7 +23,7 @@
   </p>
 </div>
 
-**Gronify** (`v1.4.1`, MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints one `json.path = value` line per value, searches keys and values with plain text or JavaScript regex in a single streaming pass with early-stop caps (`-m`, `--limit`), preserves 64-bit numbers verbatim, and rebuilds filtered lines back into JSON (`unflatten`). Runs locally on macOS, Linux, and Windows via `npm`/`npx` or Homebrew (Node.js 20+).
+**Gronify** (MIT) is a constant-memory streaming CLI for flattening, searching, and unflattening nested JSON and JSON Lines (NDJSON). It prints one `json.path = value` line per value, searches keys and values with plain text or JavaScript regex in a single streaming pass with early-stop caps (`-m`, `--limit`), preserves 64-bit numbers verbatim, and rebuilds filtered lines back into JSON (`unflatten`). Runs locally on macOS, Linux, and Windows via `npm`/`npx` or Homebrew (Node.js 20+).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/1solomonwakhungu/gronify/main/branding/demo.svg" alt="Terminal demo showing gronify search --count, gronify search -m 3, and comparing gronify flatten --sort output with diff" width="800">
