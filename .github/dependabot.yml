@@ -43,3 +43,6 @@ updates:
       # TypeScript 7 is not yet supported by typescript-eslint. Remove once it is.
       - dependency-name: typescript
         versions: [">=7"]
+      # audit-ci 8 needs cross-spawn 8, but package.json overrides it to 7.
+      - dependency-name: audit-ci
+        versions: [">=8"]
