@@ -1,8 +1,10 @@
 // Mock chalk to avoid ESM issues in jest's CommonJS environment. The stand-in still wraps text in ANSI codes, so a
-// colored line reaches the pretty formatter looking like a real one.
+// colored line reaches the pretty formatter looking like a real one. TypeScript 6 turns on esModuleInterop, which wraps
+// the stand-in a second time unless it is marked as an ES module.
 jest.mock("chalk", () => {
   const wrap = (s: string) => `\u001b[36m${s}\u001b[39m`;
   return {
+    __esModule: true,
     default: {
       red: wrap,
       green: wrap,
