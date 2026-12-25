@@ -6,9 +6,9 @@ import { transcript, type Guide } from "../types";
 // log records. small.json holds its first three records.
 export const largeJsonFiles: Guide = {
   slug: "large-json-files",
-  title: "Search a large JSON file without loading it | Gronify",
+  title: "Search multi-GB JSON and JSONL files from the terminal",
   description:
-    "Node stops at ERR_STRING_TOO_LONG near 512 MB and jq parses the whole file first. Search a large JSON file as a stream with gronify search or jq --stream.",
+    "When a JSON file is too big for editors, Node, or full-document jq, stream-search JSON, JSONL, gzip, and zstd in constant memory with gronify or jq.",
   h1: "Search a multi-gigabyte JSON file from the command line",
   lede: "To search a JSON file that is too large to open, read it as a stream instead of loading it. `gronify search big.json timeout --count` tokenizes the file in chunks and tests each `json.path = value` line as it is produced, so memory does not grow with the number of records.",
   published: "2026-11-12",

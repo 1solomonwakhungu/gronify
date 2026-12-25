@@ -6,9 +6,9 @@ import { transcript, type Guide } from "../types";
 // run; its behaviour is quoted from the jq 1.6 manual and the jq FAQ.
 export const jsonNumberPrecision: Guide = {
   slug: "json-number-precision",
-  title: "jq large number precision: when big integers get rounded",
+  title: "jq rounding big integers (>2^53): 1.6 vs 1.7+ behavior",
   description:
-    "jq 1.6 and older round integers above 2^53. jq 1.7 and newer keep a number as written until arithmetic touches it. Check your version and keep ids exact.",
+    "jq 1.6, JSON.parse, and browsers round integers above 2^53. jq 1.7+ keeps them exact until arithmetic touches them; Gronify preserves digits as written.",
   h1: "Why big integers change in jq, and how to keep them exact",
   lede: "jq 1.6 and older read every number into a 64-bit float, so an integer above 2^53 (9,007,199,254,740,992) is rounded the moment it is parsed. jq 1.7 and newer print a number exactly as it was written unless the filter does arithmetic on it, so `jq .` keeps a 64-bit id and `.id + 0` rounds it. Run `jq --version` to see which rule applies to you.",
   published: "2026-11-12",

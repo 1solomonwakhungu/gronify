@@ -5,9 +5,9 @@ import { transcript, type Guide } from "../types";
 // were not installed, so they are described from their READMEs and not shown.
 export const compareJsonFiles: Guide = {
   slug: "compare-json-files",
-  title: "Compare two JSON files, ignoring key order | Gronify",
+  title: "JSON diff CLI: compare two JSON files ignoring key order",
   description:
-    "Flatten both JSON files with gronify flatten --sort so the keys line up, then run the system diff. Every changed line shows the full path to its value.",
+    "Key order breaks plain diff on JSON. Flatten both files with gronify flatten --sort and pass them to diff or git diff to see every changed key path.",
   h1: "Compare two JSON files with diff, ignoring key order",
   lede: "To compare two JSON files whose keys are in different orders, flatten each one with `gronify flatten --sort` and hand the two outputs to the system `diff`. Gronify has no compare command. It writes one `json.path = value` line per value with object keys sorted at every level, and `diff` does the comparing, so every changed line carries the full path to its value.",
   published: "2026-11-12",
