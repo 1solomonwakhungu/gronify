@@ -682,7 +682,7 @@ export function Home({ faqs, facts, benchmarks }: HomeProps) {
               variant="gridline-expressive"
               trailingComponent={HeroInstallCommand}
             >
-              <Hero.Label>
+              <Hero.Label className={styles.heroLabel}>
                 v{cliVersion} · $0 Free &amp; Open Source (MIT) · Updated 2026
               </Hero.Label>
               <Hero.Heading>

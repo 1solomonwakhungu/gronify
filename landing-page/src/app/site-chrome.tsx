@@ -64,7 +64,7 @@ export function SiteHeader({
           </NextLink>
         )}
         <nav className={styles.navLinks} aria-label="Main">
-          {/* Section links need room, so they appear from 48rem up. Guides and
+          {/* Section links need room, so they appear from 56rem up. Guides and
               Playground are pages of their own and stay visible at every width. */}
           {navSections.map((section) =>
             onHome ? (
