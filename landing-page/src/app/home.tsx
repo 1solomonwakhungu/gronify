@@ -668,8 +668,6 @@ export function Home({ faqs, facts, benchmarks }: HomeProps) {
       <SiteHeader onHome />
 
       <main id="top">
-        <Box paddingBlockStart={64} />
-
         <Section
           as="div"
           paddingBlockStart="none"
