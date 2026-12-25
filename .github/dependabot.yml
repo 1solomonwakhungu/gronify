@@ -1,38 +1,48 @@
 version: 2
-updates:
-  - package-ecosystem: "devcontainers"
-    directory: "/"
-    schedule:
-      interval: weekly
 
-  - package-ecosystem: "npm"
-    directory: "/src/packages/cli"
+# One pull request a month for the whole repository. Security updates are
+# opened separately, as soon as an advisory is published.
+multi-ecosystem-groups:
+  monthly:
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    commit-message:
+      # Never feat or fix: those would start a gronify release.
+      prefix: chore
+      include: scope
+
+updates:
+  - package-ecosystem: devcontainers
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
+
+  - package-ecosystem: npm
+    directory: /src/packages/cli
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
     ignore:
       # TypeScript 7 is not yet supported by ts-jest. Remove once it is.
-      - dependency-name: "typescript"
+      - dependency-name: typescript
         versions: [">=7"]
+      # audit-ci 8 needs cross-spawn 8, but package.json overrides it to 7. It
+      # also needs Node.js 22.13, and this package is tested on Node.js 20.
+      - dependency-name: audit-ci
+        versions: [">=8"]
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: "npm"
-    directory: "/landing-page"
-    schedule:
-      interval: weekly
+  - package-ecosystem: npm
+    directory: /landing-page
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
     ignore:
       # TypeScript 7 is not yet supported by typescript-eslint. Remove once it is.
-      - dependency-name: "typescript"
+      - dependency-name: typescript
         versions: [">=7"]
-    groups:
-      # react and react-dom must always ship on the same version.
-      react:
-        patterns:
-          - "react"
-          - "react-dom"
-          - "@types/react"
-          - "@types/react-dom"
+      # audit-ci 8 needs cross-spawn 8, but package.json overrides it to 7.
+      - dependency-name: audit-ci
+        versions: [">=8"]
