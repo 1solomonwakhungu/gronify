@@ -74,6 +74,18 @@ export const metadata: Metadata = {
   },
 };
 
+// The header grows when enlarged text wraps it. This reports its height to the
+// scroll margin in globals.css, first while the page loads so that a link to a
+// section already lands below it, then whenever the page changes size.
+const reportHeaderHeight = `(() => {
+  const report = () => {
+    const header = document.querySelector("header");
+    if (header) document.body.style.setProperty("--site-header-height", header.clientHeight + "px");
+  };
+  report();
+  new ResizeObserver(report).observe(document.body);
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -81,7 +93,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-color-mode="dark">
-      <body>
+      <body suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -89,6 +101,7 @@ export default function RootLayout({
           }}
         />
         <Providers>{children}</Providers>
+        <script dangerouslySetInnerHTML={{ __html: reportHeaderHeight }} />
       </body>
     </html>
   );

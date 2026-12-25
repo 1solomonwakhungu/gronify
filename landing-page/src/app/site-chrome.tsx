@@ -3,7 +3,6 @@
 import { Button, Link, Stack, Text } from "@primer/react-brand";
 import NextLink from "next/link";
 import posthog from "posthog-js";
-import { useEffect, useRef } from "react";
 
 import { GronifyLogo } from "./logo";
 import styles from "./page.module.css";
@@ -46,29 +45,8 @@ export function SiteHeader({
   guidesCurrent,
   playgroundCurrent = false,
 }: HeaderProps) {
-  const headerRef = useRef<HTMLElement>(null);
-
-  // The bar grows when enlarged text wraps it, so jump links need its height.
-  useEffect(() => {
-    let firstMeasure = true;
-    const observer = new ResizeObserver(([entry]) => {
-      const { height } = entry.contentRect;
-      document.documentElement.style.setProperty(
-        "--site-header-height",
-        `${height}px`,
-      );
-      // The browser jumped to the URL's anchor before a taller bar was known.
-      if (firstMeasure && height > 64) {
-        document.querySelector(":target")?.scrollIntoView();
-      }
-      firstMeasure = false;
-    });
-    if (headerRef.current) observer.observe(headerRef.current);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <header ref={headerRef} className={styles.navBar}>
+    <header className={styles.navBar}>
       <div className={styles.navBarInner}>
         {onHome ? (
           <a className={styles.wordmark} href="#top" aria-label="Gronify, home">
