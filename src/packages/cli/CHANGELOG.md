@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/1solomonwakhungu/gronify/compare/v1.4.2...v1.4.3) (2026-12-30)
+
+
+### Performance Improvements
+
+* **tokenizer:** scan string bytes directly to avoid 1 MiB latin1 external strings ([#196](https://github.com/1solomonwakhungu/gronify/issues/196)) ([584ad6c](https://github.com/1solomonwakhungu/gronify/commit/584ad6cdac1a36fec0f65e97029e8b189f7e6cf3))
+
 ## [1.4.2](https://github.com/1solomonwakhungu/gronify/compare/v1.4.1...v1.4.2) (2026-12-25)
 
 
