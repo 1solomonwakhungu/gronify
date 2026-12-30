@@ -159,7 +159,7 @@ export const siteStructuredData = {
       softwareVersion: cliVersion,
       softwareRequirements: `Node.js ${nodeRequirement}`,
       featureList: [
-        "Constant-memory byte-level streaming across flatten, search, and document-order unflatten (about 53-135 MiB peak RSS across tested shapes up to 1 GiB)",
+        "Constant-memory byte-level streaming across flatten, search, and document-order unflatten (about 52-92 MiB peak RSS across tested shapes up to 1 GiB)",
         "Flatten nested JSON into one path = value line per value in document order",
         "Stream JSON Lines / NDJSON with -s, --stream, or --jsonl on flatten and search",
         "Built-in plain text and JavaScript regex search (--regex, -c, -v, --count, --exit-status) with no external grep",

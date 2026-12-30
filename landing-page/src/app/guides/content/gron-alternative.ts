@@ -82,7 +82,7 @@ export const gronAlternative: Guide = {
               "Memory on large files",
               "Reads the whole document: 3.74 GiB on a 100 MB file",
               "Grows with the file: 1.85 GiB on a 1 GB file",
-              "Streams: about 53-135 MiB on files up to 1 GiB (65 MiB on the 1 GiB short-record flatten benchmark)",
+              "Streams: about 52-92 MiB on files up to 1 GiB (65 MiB on the 1 GiB short-record flatten benchmark)",
             ],
             [
               "Number handling",
@@ -279,7 +279,7 @@ json.owner.id = 12345678901234567890
         },
         {
           kind: "paragraph",
-          text: "Memory use is the reverse. On that 1 GB short-record file (flatten to `/dev/null`), fastgron peaked at 1.85 GiB and Gronify at 65 MiB, because Gronify parses the input as a stream and does not keep the document. gron decodes the whole document and then sorts it. On the 100 MB file it peaked at 3.74 GiB, and `--no-sort` did not lower that. Unflattening the 1 GB file peaked at 7.46 GiB in fastgron and 97 MiB in Gronify. Across 200 MiB to 1 GiB files tested on Gronify 1.4.2, peak RSS stayed flat with file size at about 120 to 135 MiB on files with longer strings and 53 to 92 MiB when all strings are short (a single very long string value or `--sort` needs more).",
+          text: "Memory use is the reverse. On that 1 GB short-record file (flatten to `/dev/null`), fastgron peaked at 1.85 GiB and Gronify at 65 MiB, because Gronify parses the input as a stream and does not keep the document. gron decodes the whole document and then sorts it. On the 100 MB file it peaked at 3.74 GiB, and `--no-sort` did not lower that. Unflattening the 1 GB file peaked at 7.46 GiB in fastgron and 97 MiB in Gronify. Across 200 MiB to 1 GiB files tested on Gronify 1.4.3, peak RSS stayed flat with file size at about 52 to 57 MiB on search, 55 to 68 MiB on long-string, escaped, and JSONL flatten, and up to 92 MiB on high-line-count short-record flatten (a single very long string value or `--sort` on a large root object needs more).",
         },
         {
           kind: "paragraph",
