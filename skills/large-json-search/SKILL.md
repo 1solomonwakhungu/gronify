@@ -1,6 +1,6 @@
 ---
 name: large-json-search
-description: Searches large (over 50 KB to multi-GB), single-line minified, or gzipped (.json.gz) JSON files with Gronify caps (--limit, --count, -m). Use when a JSON file is too big for cat, file-read tools, or triggers ERR_STRING_TOO_LONG.
+description: Streams JSON that is too big for memory, or where jq or python3 already failed or stalled (several hundred MB to multi-GB, unknown paths, ERR_STRING_TOO_LONG, or large .json.gz). Skip for smaller files or sums/counts that jq handles.
 license: MIT
 compatibility: Requires Node.js 20+ and the gronify CLI >= 1.2.0 (npm install -g gronify, brew install 1solomonwakhungu/tap/gronify, or npx gronify).
 metadata:
@@ -9,80 +9,40 @@ metadata:
   repository: https://github.com/1solomonwakhungu/gronify
 ---
 
-# Context-Safe Large JSON Search
+# Streaming Search for Huge or Large Gzipped JSON
 
-A minified 900 KB JSON export is one line, so `head -n 20` and line-based file readers dump the entire file into context, and `JSON.parse()` fails past ~512 MB (`ERR_STRING_TOO_LONG` / `RangeError: Invalid string length`). Use Gronify's streaming commands with explicit caps so only the lines you ask for enter context.
+Use Gronify when a JSON file is too big for memory, when `jq` or `python3` already failed or stalled (several hundred MB to multi-GB, unknown paths, or `ERR_STRING_TOO_LONG`), or when streaming a large `.json.gz` / `.json.zst` / HTTP export.
 
-## Prerequisites
+Skip this skill for smaller files where `jq` or `python3` finishes cleanly in one call, and skip it for sums, counts, grouping, or reshaping that `jq` handles directly.
 
-Check `command -v gronify` (PowerShell: `Get-Command gronify`) and verify cap flags exist (`gronify search --help | grep -e --max-count`, requires 1.2.0+). If missing, use `npx gronify ...` or ask the user before running `npm install -g gronify` or `brew install 1solomonwakhungu/tap/gronify`.
+## One-command start
 
-## Mandatory size gate
-
-Before opening any unfamiliar `.json` file, measure it:
+Go straight to the answer in one command. Do not run version checks, `wc -c`, or multi-step warm-ups first.
 
 ```bash
-wc -c payload.json                           # PowerShell: (Get-Item payload.json).Length
+# Find all matching paths and values (file comes before pattern)
+gronify --no-color search payload.json "needle"
+
+# Count all matches in one streaming pass
+gronify --no-color search payload.json --count "needle"
+
+# Sample the first 20 matches with a JS regex (prefix hyphenated terms with --)
+gronify --no-color search payload.json -m 20 --regex 'pattern'
+
+# Stream large compressed exports without decompressing to disk
+gzip -dc events.json.gz | gronify --no-color search "needle"
+
+# Peek at top-level shape and first record (stops after 30 lines)
+gronify --no-color flatten --limit 30 payload.json
 ```
 
-- **Under ~50 KB:** read the file normally.
-- **50 KB or larger (or minified onto 1 line):** never `cat` it or open it whole with a file-read tool. Follow the narrowing loop below with `--no-color`.
+## Key details
 
-## The 5-step narrowing loop
-
-Go from cheapest to most specific. Each command prints a small, bounded output:
-
-```bash
-# 1. Inspect top-level schema and first record fields (stops reading after 50 lines)
-gronify --no-color flatten --limit 50 payload.json
-
-# 2. Measure match volume before printing any matches (prints one integer)
-gronify --no-color search payload.json error --count
-
-# 3. Sample the first 10 matches to learn the structure of matching branches
-gronify --no-color search payload.json error -m 10
-
-# 4. Narrow to a specific code or path-anchored JS regex, still capped
-gronify --no-color search payload.json PAYMENT_PROVIDER_DOWN -m 20
-
-# 5. Pull only the fields you need from the matched array indexes
-gronify --no-color search payload.json --regex '^json\.events\[(611|1874)\]\.(ts|region|duration_ms) = '
-```
-
-- Only drop `-m` after `--count` proves the match count fits comfortably in context.
-- Leave `--sort` off exploratory commands on large root objects: sorting a root object buffers until EOF, which disables early stopping on `-m` and `--limit`.
-- Avoid an empty search term (`''`) on 1.4.0 and older: Gronify ignores the file argument and reads stdin instead (hanging on an open pipe). Prefix hyphenated terms with `--` (`gronify --no-color search payload.json -- -500`).
-
-## Compressed exports and pipes
-
-Stream compressed files directly without decompressing to disk:
-
-```bash
-gzip -dc events.json.gz | gronify --no-color search -m 20 error
-zstd -dc events.json.zst | gronify --no-color flatten --limit 40
-curl -sS https://example.com/large.json | gronify --no-color search -m 10 status
-```
-
-When Gronify hits `-m` or `--limit`, it closes stdin and exits `0`, so the upstream command stops early instead of reading the entire archive.
-
-## Cap semantics and failure checks
-
-- **Stderr cap notice:** When a cap stops the run early, stderr prints `Stopped after 20 matches (--max-count); there may be more` while stdout contains only gron lines. Treat a capped result as a sample, not an exhaustive scan.
-- **Truncated or invalid JSON:** Input after a cap is never read or validated. A capped search on a truncated file exits `0`, whereas `--count` reads to EOF and exits `1` with the exact byte offset, line, and column.
-- **Exit status in pipelines:** On **uncapped** runs (`--count`, `flatten | unflatten`), use `set -o pipefail` and require exit `0` because stdout streams before EOF. On **capped** pipes (`-m` / `--limit`), closing stdin early causes upstream `gzip`/`zstd`/`curl` to exit `141` (SIGPIPE) or `23`; inspect `PIPESTATUS[1]` or leave `pipefail` off for capped pipes.
-- **Yes/no existence checks:** Avoid printing lines entirely with `--exit-status` (`0` = found, `1` = not found, `2` = error; PowerShell: `$LASTEXITCODE`):
-
-```bash
-gronify --no-color search --exit-status payload.json -m 1 PAYMENT_PROVIDER_DOWN > /dev/null 2>&1
-echo $?
-```
-
-- **Save slices atomically:** Use `-o slice.gron` when a later step consumes the result; `-o` replaces the target only after the run succeeds.
-
-## Exact values and when to switch tools
-
-- Numbers above `2^53` (64-bit IDs, nanosecond timestamps) and trailing decimals (`1.10`) print verbatim, never rounded.
-- Once the narrowing loop reveals the exact path and you need aggregation (group, count by key, sum, join), switch to `jq` or `jq --stream` (for files exceeding memory).
-- For `.jsonl` / `.ndjson` files (one JSON object per line), pass `--jsonl` (1.4.0+) or use `jq -c` / `rg`.
+- **Argument order:** `gronify search <file> <term>` puts the file first and the search term second.
+- **Caps and completeness:** `-m <n>` and `--limit <n>` stop reading immediately and exit `0`. 20 lines with `Stopped after 20 matches` on stderr is not a complete answer: omit `-m` (or use `--count`) whenever you need all matches or a total.
+- **Sibling fields:** `gronify search` prints only the matching leaf line. To read sibling fields on matched array indexes, run one targeted regex pass (`^json\.items\[(12|88)\]\.(id|url) = `), or hand the path to `jq` if the file fits in RAM.
+- **Other flags:** Pass `--jsonl` (1.4.0+) for `.jsonl` / `.ndjson`. Leave `--sort` off huge root objects (sorting a root object buffers to EOF and disables early stopping). Use `--exit-status -m 1` (`0` found, `1` not found, `2` error) for quiet existence checks.
+- **Capped pipes:** When `-m` or `--limit` closes stdin early, upstream `gzip` / `zstd` / `curl` exits `141` (SIGPIPE) or `23`; leave `pipefail` off for capped pipes.
+- **Exact numbers and fallback:** 64-bit integers and trailing decimals (`1.10`) print verbatim. If `gronify` is missing or lacks `-m` (pre-1.2.0), use `npx gronify` or `jq --stream`.
 
 Reference: [Large JSON guide](https://gronify.harlo.dev/guides/large-json-files) · [AI agents guide](https://gronify.harlo.dev/guides/json-for-ai-agents) · [ERR_STRING_TOO_LONG guide](https://gronify.harlo.dev/guides/fix-err-string-too-long-json)

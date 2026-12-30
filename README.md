@@ -135,7 +135,7 @@ gronify -o restored.json unflatten archive.gron
 
 ## Use with AI Coding Agents (Claude Code, Codex, Cursor)
 
-Stop coding agents from reading 50 MB `package-lock.json` files, OpenAPI specs, or JSONL transcripts whole into context. Install the Gronify agent skills suite via [skills.sh](https://skills.sh/1solomonwakhungu/gronify):
+Stream multi-hundred-MB, multi-GB, or large gzipped JSON and JSONL files in constant memory without loading the whole file into RAM (memory stays between about 65 and 135 MiB on files up to 1 GB in our tests; see [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md)). Install the Gronify agent skills suite via [skills.sh](https://skills.sh/1solomonwakhungu/gronify):
 
 ```bash
 npx skills add 1solomonwakhungu/gronify
@@ -144,14 +144,14 @@ npx skills add 1solomonwakhungu/gronify --list
 npx skills add 1solomonwakhungu/gronify --skill gronify-json-flatten-search
 ```
 
-| Skill                                                                                                       | Focus                                                                                         |
-| :---------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| [`gronify-json-flatten-search`](https://skills.sh/1solomonwakhungu/gronify/gronify-json-flatten-search)     | Complete Gronify CLI workflow: flatten, search, JSONL, `--sort`, exit codes, and `unflatten`  |
-| [`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search)                         | Context-safe exploration of >50 KB, minified, compressed, or multi-GB JSON files              |
-| [`jsonl-ndjson-log-search`](https://skills.sh/1solomonwakhungu/gronify/jsonl-ndjson-log-search)             | Streaming `.jsonl` / `.ndjson` log and transcript search with `--jsonl` / `-s`                |
-| [`json-compare-sorted-diff`](https://skills.sh/1solomonwakhungu/gronify/json-compare-sorted-diff)           | Key-order-independent JSON comparison with `flatten --sort`, system `diff`, and `git diff`    |
-| [`openapi-lockfile-json-search`](https://skills.sh/1solomonwakhungu/gronify/openapi-lockfile-json-search)   | Path-anchored recipes for OpenAPI/Swagger specs, `package-lock.json`, `kubectl`, and AWS JSON |
-| [`json-path-to-jq-and-unflatten`](https://skills.sh/1solomonwakhungu/gronify/json-path-to-jq-and-unflatten) | Find JSON paths for `jq` / JSONPath, keep 64-bit numbers exact, and unflatten subsets         |
+| Skill                                                                                                       | Focus                                                                                                                |
+| :---------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| [`gronify-json-flatten-search`](https://skills.sh/1solomonwakhungu/gronify/gronify-json-flatten-search)     | Complete Gronify CLI workflow: flatten, search, JSONL, `--sort`, exit codes, and `unflatten`                         |
+| [`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search)                         | Streaming search for huge (several hundred MB to multi-GB) or large `.json.gz` files when `jq`/Python OOMs or stalls |
+| [`jsonl-ndjson-log-search`](https://skills.sh/1solomonwakhungu/gronify/jsonl-ndjson-log-search)             | Streaming `.jsonl` / `.ndjson` log and transcript search with `--jsonl` / `-s`                                       |
+| [`json-compare-sorted-diff`](https://skills.sh/1solomonwakhungu/gronify/json-compare-sorted-diff)           | Key-order-independent JSON comparison with `flatten --sort`, system `diff`, and `git diff`                           |
+| [`openapi-lockfile-json-search`](https://skills.sh/1solomonwakhungu/gronify/openapi-lockfile-json-search)   | Path-anchored recipes for OpenAPI/Swagger specs, `package-lock.json`, `kubectl`, and AWS JSON                        |
+| [`json-path-to-jq-and-unflatten`](https://skills.sh/1solomonwakhungu/gronify/json-path-to-jq-and-unflatten) | Find JSON paths for `jq` / JSONPath, keep 64-bit numbers exact, and unflatten subsets                                |
 
 ---
 

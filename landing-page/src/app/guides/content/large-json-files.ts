@@ -321,7 +321,7 @@ $ jq -cn --stream 'fromstream(1 | truncate_stream(inputs)) | select(.level == "e
       blocks: [
         {
           kind: "paragraph",
-          text: "To teach Claude Code, Cursor, Codex, or another supported agent to check file size first and stream large JSON with `--limit`, `--count`, and `-m`, install the [`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search) skill (see [JSON exploration for AI coding agents](/guides/json-for-ai-agents)):",
+          text: "To teach Claude Code, Cursor, Codex, or another supported agent to stream huge or large gzipped JSON with Gronify when `jq` or `python3` runs out of memory or stalls, install the [`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search) skill (see [JSON exploration for AI coding agents](/guides/json-for-ai-agents)):",
         },
         {
           kind: "terminal",
