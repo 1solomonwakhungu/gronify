@@ -301,7 +301,7 @@ $ npx skills add 1solomonwakhungu/gronify --skill gronify-json-flatten-search
           style: "bullet",
           items: [
             "[`gronify-json-flatten-search`](https://skills.sh/1solomonwakhungu/gronify/gronify-json-flatten-search): complete Gronify workflow — check availability and version (1.2.0+ for caps/`--sort`/`--exit-status`, 1.4.0+ for `--stream`/`--jsonl`), pass `--no-color`, go from `--count` to `-m` to `flatten --limit`, check exit codes, and round-trip with `unflatten`.",
-            "[`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search): strict size gate (`wc -c`), 5-step narrowing loop, and compressed stream pipes for files over 50 KB to multi-GB exports.",
+            "[`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search): streaming search for huge (several hundred MB to multi-GB) or large `.json.gz` files when `jq` or `python3` runs out of memory or stalls, without a multi-step warm-up.",
             "[`jsonl-ndjson-log-search`](https://skills.sh/1solomonwakhungu/gronify/jsonl-ndjson-log-search): streaming `.jsonl` / `.ndjson` log and transcript exploration with `--jsonl` / `-s` (Gronify 1.4.0+; falls back to `jq -c` on 1.3.2 and older).",
             "[`json-compare-sorted-diff`](https://skills.sh/1solomonwakhungu/gronify/json-compare-sorted-diff): key-order-independent JSON comparison using `flatten --sort` with system `diff` and `git diff` textconv.",
             "[`openapi-lockfile-json-search`](https://skills.sh/1solomonwakhungu/gronify/openapi-lockfile-json-search): path-anchored search recipes for OpenAPI/Swagger specs, `package-lock.json`, `kubectl -o json`, and cloud JSON.",
@@ -324,24 +324,20 @@ $ npx skills add 1solomonwakhungu/gronify --skill gronify-json-flatten-search
         },
         {
           kind: "terminal",
-          label: "A project instructions block for JSON files",
+          label: "A project instructions block for huge JSON files",
           lines: transcript`
 $ cat AGENTS.md
-## JSON files
-- Check the size before opening any .json file: wc -c <file>
-- Under 50 KB, read the file normally.
-- Over 50 KB, never cat it or open it with a file-read tool. Use gronify, always with --no-color.
-- Learn the shape first: gronify --no-color flatten --limit 50 <file>
-- Count before printing: gronify --no-color search <file> <term> --count
-- Print a capped sample: gronify --no-color search <file> <term> -m 20
-- Narrow with --regex on the path. Drop the cap only after --count shows the result is small.
-- "Stopped after" on stderr means more lines may exist. A non-zero exit means the output is incomplete.
-- If command -v gronify prints nothing, ask before running: npm install -g gronify
+## Huge JSON files
+- For small and medium JSON files, use jq or python3 directly.
+- When a JSON file is too big for memory (several hundred MB to multi-GB, large .json.gz streams, unknown paths, or ERR_STRING_TOO_LONG), or when jq/python3 failed or stalled, use gronify with --no-color.
+- Search directly: gronify --no-color search <file> <term> (omit -m for all matches, or pass --count for a total).
+- Sample with -m 20 or inspect shape with flatten --limit 30 only when exploring; "Stopped after" on stderr means more lines may exist.
+- If command -v gronify prints nothing, use npx gronify or ask before running: npm install -g gronify
 `,
         },
         {
           kind: "paragraph",
-          text: "The 50 KB threshold is a guess to start from. Lower it for a model with a small context window, and raise it if most JSON in the repository is small config.",
+          text: "Keep the rule scoped to files that strain memory or stall `jq` and `python3`. Routing smaller files through an extra size check and warm-up loop adds tool calls without saving time.",
         },
       ],
     },

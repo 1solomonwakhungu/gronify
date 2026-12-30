@@ -268,7 +268,7 @@ npx skills add 1solomonwakhungu/gronify --skill gronify-json-flatten-search
 Included skills on [skills.sh](https://skills.sh/1solomonwakhungu/gronify):
 
 - [`gronify-json-flatten-search`](https://skills.sh/1solomonwakhungu/gronify/gronify-json-flatten-search): Complete Gronify CLI workflow (flatten, search, JSONL, `--sort`, exit codes, `unflatten`).
-- [`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search): Context-safe exploration of over 50 KB, minified, compressed, or multi-GB JSON files.
+- [`large-json-search`](https://skills.sh/1solomonwakhungu/gronify/large-json-search): Streaming search for huge (several hundred MB to multi-GB) or large `.json.gz` files when `jq` or `python3` runs out of memory or stalls.
 - [`jsonl-ndjson-log-search`](https://skills.sh/1solomonwakhungu/gronify/jsonl-ndjson-log-search): Streaming `.jsonl` / `.ndjson` log and transcript search with `--jsonl` / `-s` (Gronify 1.4.0+; falls back to `jq -c` on 1.3.2 and older).
 - [`json-compare-sorted-diff`](https://skills.sh/1solomonwakhungu/gronify/json-compare-sorted-diff): Key-order-independent JSON comparison using `flatten --sort` with system `diff` and `git diff`.
 - [`openapi-lockfile-json-search`](https://skills.sh/1solomonwakhungu/gronify/openapi-lockfile-json-search): Path-anchored regex recipes for OpenAPI/Swagger specs, `package-lock.json`, `kubectl -o json`, and cloud JSON.

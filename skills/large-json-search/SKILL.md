@@ -1,6 +1,6 @@
 ---
 name: large-json-search
-description: Streams huge (100 MB+ or multi-GB) or gzipped (.json.gz) JSON files with gronify when jq or python3 is too slow, runs out of memory, or hits ERR_STRING_TOO_LONG. Skip for small/medium files or sums/counts that jq handles.
+description: Streams JSON that is too big for memory, or where jq or python3 already failed or stalled (several hundred MB to multi-GB, unknown paths, ERR_STRING_TOO_LONG, or large .json.gz). Skip for smaller files or sums/counts that jq handles.
 license: MIT
 compatibility: Requires Node.js 20+ and the gronify CLI >= 1.2.0 (npm install -g gronify, brew install 1solomonwakhungu/tap/gronify, or npx gronify).
 metadata:
@@ -9,25 +9,28 @@ metadata:
   repository: https://github.com/1solomonwakhungu/gronify
 ---
 
-# Streaming Search for Huge or Gzipped JSON
+# Streaming Search for Huge or Large Gzipped JSON
 
-Use Gronify when a JSON file is large enough (roughly 100 MB to multi-GB) that `jq` or `python3` is slow or runs out of memory, triggers `ERR_STRING_TOO_LONG`, or arrives as a `.json.gz` / `.json.zst` / HTTP stream.
+Use Gronify when a JSON file is too big for memory, when `jq` or `python3` already failed or stalled (several hundred MB to multi-GB, unknown paths, or `ERR_STRING_TOO_LONG`), or when streaming a large `.json.gz` / `.json.zst` / HTTP export.
 
-Skip this skill for small or medium files (under ~100 MB) where `jq` or `python3` finishes in one call, and skip it for sums, counts, grouping, or reshaping that `jq` handles directly.
+Skip this skill for smaller files where `jq` or `python3` finishes cleanly in one call, and skip it for sums, counts, grouping, or reshaping that `jq` handles directly.
 
 ## One-command start
 
 Go straight to the answer in one command. Do not run version checks, `wc -c`, or multi-step warm-ups first.
 
 ```bash
-# Find matching paths and values (file comes before pattern; -m stops early)
-gronify --no-color search payload.json -m 20 "needle"
+# Find all matching paths and values (file comes before pattern)
+gronify --no-color search payload.json "needle"
 
-# JavaScript regex across paths and values (prefix hyphenated terms with --)
+# Count all matches in one streaming pass
+gronify --no-color search payload.json --count "needle"
+
+# Sample the first 20 matches with a JS regex (prefix hyphenated terms with --)
 gronify --no-color search payload.json -m 20 --regex 'pattern'
 
-# Stream compressed exports without decompressing to disk
-gzip -dc events.json.gz | gronify --no-color search -m 20 "needle"
+# Stream large compressed exports without decompressing to disk
+gzip -dc events.json.gz | gronify --no-color search "needle"
 
 # Peek at top-level shape and first record (stops after 30 lines)
 gronify --no-color flatten --limit 30 payload.json
@@ -36,7 +39,7 @@ gronify --no-color flatten --limit 30 payload.json
 ## Key details
 
 - **Argument order:** `gronify search <file> <term>` puts the file first and the search term second.
-- **Caps and completeness:** `-m <n>` and `--limit <n>` stop reading immediately and exit `0`; stderr notes that more matches may exist. Omit `-m` only when you need an exhaustive scan.
+- **Caps and completeness:** `-m <n>` and `--limit <n>` stop reading immediately and exit `0`. 20 lines with `Stopped after 20 matches` on stderr is not a complete answer: omit `-m` (or use `--count`) whenever you need all matches or a total.
 - **Sibling fields:** `gronify search` prints only the matching leaf line. To read sibling fields on matched array indexes, run one targeted regex pass (`^json\.items\[(12|88)\]\.(id|url) = `), or hand the path to `jq` if the file fits in RAM.
 - **Other flags:** Pass `--jsonl` (1.4.0+) for `.jsonl` / `.ndjson`. Leave `--sort` off huge root objects (sorting a root object buffers to EOF and disables early stopping). Use `--exit-status -m 1` (`0` found, `1` not found, `2` error) for quiet existence checks.
 - **Capped pipes:** When `-m` or `--limit` closes stdin early, upstream `gzip` / `zstd` / `curl` exits `141` (SIGPIPE) or `23`; leave `pipefail` off for capped pipes.

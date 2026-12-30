@@ -448,7 +448,7 @@ const agentSkills = [
   {
     slug: "large-json-search",
     description:
-      "Streaming search for huge (100 MB+ / multi-GB) or gzipped (.json.gz) JSON when jq or Python is slow or OOMs.",
+      "Streaming search for huge (several hundred MB to multi-GB) or large .json.gz files when jq or Python runs out of memory or stalls.",
   },
   {
     slug: "jsonl-ndjson-log-search",
