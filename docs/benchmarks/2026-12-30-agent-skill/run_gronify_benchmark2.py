@@ -449,7 +449,7 @@ def main() -> int:
         ver = subprocess.check_output([str(npm_bin / "gronify"), "--version"], text=True).strip()
         print(f"Ready: npm gronify {ver}, skill commit {skill_sha[:10]}, skills={list(skill_files.keys())}")
 
-        qids = [q.strip() for q in args.questions.split(",") if q.strip()]
+        qids = [q.strip().lower() for q in args.questions.split(",") if q.strip()]
         args.out.parent.mkdir(parents=True, exist_ok=True)
 
         for run_idx in range(args.start_run, args.start_run + args.runs):
@@ -474,7 +474,7 @@ def main() -> int:
                         f"iso={rec['isolation_ok']} skill={rec['skill_loaded']}({rec['skills_loaded_list']}) gron={rec['used_gronify']} "
                         f"tools={rec['tool_calls']} in={rec['total_input_tokens']:,} out={rec['output_tokens']} "
                         f"usd={rec['cost_usd']} t={rec['wall_sec']}s "
-                        f"rss={rec['peak_child_rss_mb']}MB({rec['peak_child_comm']}) bash={rec['bash_kinds']}"
+                        f"rss={rec['peak_child_rss_mb']}MiB({rec['peak_child_comm']}) bash={rec['bash_kinds']}"
                     )
                     sys.stdout.flush()
     finally:

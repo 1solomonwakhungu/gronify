@@ -6,10 +6,11 @@ After rewriting the skill in [PR #191](https://github.com/1solomonwakhungu/groni
 
 ## Key limits to read before the tables
 
-- **Question C (458 MB, 1 record + 2 siblings): `gronify` never ran.** The skill loaded `0/5` times and `gronify` ran `0/5` times. Claude used `grep` and `tail` after seeing the skill description, so neither the shorter wall time (`24.65 s` down to `13.21 s`) nor the lower peak memory (`2,655 MB` down to `445 MB`) on Question C is `gronify`'s doing.
-- **Question B (458 MB, 27 matches across unknown paths): wall time stayed flat, memory fell.** Median wall time was essentially unchanged (`18.35 s` without the skill vs `18.94 s` with the skill). Peak child memory dropped from `2,322 MB` (`python3`) to `445 MB` (BSD `grep` in Bash turn 1, followed by `gronify` in Bash turn 2).
-- **`gronify`'s own memory depends on the file.** On Question B's `telemetry.json` (strings under 64 bytes), `gronify` itself used about `55 MB` RSS (`53.7 MiB` measured directly). Across other 200 MiB to 1 GiB file shapes (files with strings of 64+ bytes, escaped text, keyed objects, and JSONL), `gronify 1.4.2` stays constant with file size at about `53` to `135 MiB` peak RSS.
+- **Question C (458 MB, 1 record + 2 siblings): `gronify` never ran.** The skill loaded `0/5` times and `gronify` ran `0/5` times. Claude used `grep` and `tail` after seeing the skill description, so neither the shorter wall time (`24.65 s` down to `13.21 s`) nor the lower peak memory (`2,655 MiB` down to `445 MiB`) on Question C is `gronify`'s doing.
+- **Question B (458 MB, 27 matches across unknown paths): wall time stayed flat, memory fell.** Median wall time was essentially unchanged (`18.35 s` without the skill vs `18.94 s` with the skill). Peak child memory dropped from `2,322 MiB` (`python3`) to `445 MiB` (BSD `grep` in Bash turn 1, followed by `gronify` in Bash turn 2).
+- **`gronify`'s own memory depends on the file.** On Question B's `telemetry.json` (strings under 64 bytes), `gronify` itself used about `55 MiB` RSS (`53.7 MiB` measured directly). Across other 200 MiB to 1 GiB file shapes (files with strings of 64+ bytes, escaped text, keyed objects, and JSONL), `gronify 1.4.2` stays constant with file size at about `120` to `135 MiB` peak RSS (`53` to `92 MiB` when all strings are short).
 - **Small `.json.gz` (Question D, 90 KB): priming cost without loading.** Even though `large-json-search` loaded `0/5` times on D, mentioning `large .json.gz` in the description nudged Claude into a size-check turn (`ls -l; gzip -l`) in `5/5` runs, raising median input tokens by `+51.8%` (`+$0.008`, `+1.25 s`).
+- **Scope of the test:** One model (`claude-opus-5-6`), synthetic data, and 5 runs per question and arm.
 
 ## Skill commits and environment
 
@@ -37,6 +38,9 @@ python3 make_gronify_benchmark2_data.py --out-dir /tmp/r2/data --truth-out /tmp/
 
 # Run Round 2 (defaults to PR #191 commit 7668266c2fda093a6519d0981b1af7472ed97c83)
 python3 run_gronify_benchmark2.py --data-dir /tmp/r2/data --runs 5 --out /tmp/r2/results.jsonl
+
+# Extra Round 2 cell: Question A with all six gronify skills installed
+python3 run_gronify_benchmark2.py --data-dir /tmp/r2/data --arms with_all_six_skills --questions a --runs 5 --out /tmp/r2/results-six.jsonl
 ```
 
 ---
@@ -123,7 +127,7 @@ Across 30 isolated runs on a 6.15 MB single-line JSON file (`export.json`, `6,14
 
 ## Round 2: Rewritten `large-json-search` skill (PR #191, commit `7668266`)
 
-Round 2 used four unseen questions across three new datasets (synthetic, single-line JSON, no private data), and sampled peak descendant-process RSS every 100 ms via `ps` (excluding the `claude` process itself; very fast sub-100 ms commands on small files can read as `0.0 MB` between polls):
+Round 2 used four unseen questions across three new datasets (synthetic, single-line JSON, no private data), and sampled peak descendant-process RSS every 100 ms via `ps` (excluding the `claude` process itself; very fast sub-100 ms commands on small files can read as `0.0 MiB` between polls):
 
 - **A (`inventory.json`, `6,174,203` bytes / `5.89 MiB`, 1 line):** Find every SKU with `status == "recalled"` and list `sku_id` and `warehouse_code` (4 matches). "Does no harm" check on small/medium files.
 - **B (`telemetry.json`, `458,462,128` bytes / `437.22 MiB`, 1 line):** Find all occurrences of `"ERR_QUOTA_DRIFT_99"` at any depth and list every exact JSON path (27 matches: 24 in `shards[*].events[*].meta.error_code` and 3 in `maintenance.overrides[*].reason_code`). Graded strictly: all 27 paths or wrong.
@@ -134,7 +138,7 @@ Round 2 used four unseen questions across three new datasets (synthetic, single-
 
 Medians with full `(min-max)` range:
 
-| Q | Arm | OK | Skill loaded | Used `gronify` | Total input (uncached + cached) | Output | Tool calls | Wall (s) | Peak child RSS (MB) | Cost (USD) |
+| Q | Arm | OK | Skill loaded | Used `gronify` | Total input (uncached + cached) | Output | Tool calls | Wall (s) | Peak child RSS (MiB) | Cost (USD) |
 | :-: | --- | :-: | :-: | :-: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **A** (6.2 MB) | `without_skill` | 5/5 | 0/5 | 0/5 | 65,528 (65,479-66,205) | 512 (502-518) | 2 (2-2) | 6.88 (6.40-10.41) | 45.2 (0.0-46.2) | $0.093 ($0.093-$0.096) |
 | **A** (6.2 MB) | `with_skill` | 5/5 | **0/5** | 0/5 | 65,445 (65,062-65,887) | 455 (450-476) | 2 (2-2) | 6.06 (5.98-6.31) | 41.5 (13.4-47.3) | $0.091 ($0.089-$0.093) |
@@ -147,7 +151,7 @@ Medians with full `(min-max)` range:
 
 ### Extra cell: Question A (6.17 MB) with all 6 gronify skills from `7668266` installed
 
-| Q | Arm | OK | Skill loaded | Used `gronify` | Total input (uncached + cached) | Output | Tool calls | Wall (s) | Peak child RSS (MB) | Cost (USD) |
+| Q | Arm | OK | Skill loaded | Used `gronify` | Total input (uncached + cached) | Output | Tool calls | Wall (s) | Peak child RSS (MiB) | Cost (USD) |
 | :-: | --- | :-: | :-: | :-: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **A** (6.2 MB) | `without_skill` | 5/5 | 0/5 | 0/5 | 65,528 (65,479-66,205) | 512 (502-518) | 2 (2-2) | 6.88 (6.40-10.41) | 45.2 (0.0-46.2) | $0.093 ($0.093-$0.096) |
 | **A** (6.2 MB) | `with_all_six_skills` | 5/5 | **0/5** (`none`) | 0/5 | 66,922 (66,792-67,923) | 475 (456-530) | 2 (2-2) | 6.07 (5.95-6.46) | 37.0 (3.0-46.1) | $0.095 ($0.095-$0.100) |
@@ -162,12 +166,12 @@ In 2 extra runs on `458 MB` `telemetry.json` asking for the first 5 matching pat
 
 - **Small files (A):** The rewritten skill stopped loading (`0/5` alone and `0/5` with all 6 skills), removing the `+62.3%` token penalty from Round 1 (`-0.1%` input tokens, `-11.9%` wall time).
 - **Small `.json.gz` (D):** The skill loaded `0/5` times, but its description still prompted Claude to check file size in an extra Bash turn (`5/5` vs `1/5` without the skill), adding `+51.8%` median input tokens and `+$0.008`.
-- **Big file with unknown paths (B):** Without the skill, Claude ran `python3` in 1 call, using `~43k` input tokens and `2,322 MB` RAM. With the skill, Claude checked file size, loaded `large-json-search` (`4/5`), omitted `-m`, got `27/27` paths right (`5/5`), kept wall time flat (`18.94 s` vs `18.35 s`), and reduced peak child memory to `445 MB` (`grep` in turn 1; `gronify` itself ~`55 MB` on this file), while costing `+105.4%` input tokens (`+$0.025`) due to the extra tool turns.
-- **Big file single record (C):** Without the skill, Claude ran `jq` in 1 call (`2,655 MB` RAM, `24.65 s`, `$0.077`). With the skill visible, Claude never loaded it (`0/5`) and never ran `gronify` (`0/5`): it checked file size and used `grep -obF` + `tail -c` (`445 MB` RAM, `13.21 s`, `$0.090`). The memory and time differences on C came from `grep` and `tail`, not `gronify`.
+- **Big file with unknown paths (B):** Without the skill, Claude ran `python3` in 1 call, using `~43k` input tokens and `2,322 MiB` RAM. With the skill, Claude checked file size, loaded `large-json-search` (`4/5`), omitted `-m`, got `27/27` paths right (`5/5`), kept wall time flat (`18.94 s` vs `18.35 s`), and reduced peak child memory to `445 MiB` (`grep` in turn 1; `gronify` itself ~`55 MiB` on this file), while costing `+105.4%` input tokens (`+$0.025`) due to the extra tool turns.
+- **Big file single record (C):** Without the skill, Claude ran `jq` in 1 call (`2,655 MiB` RAM, `24.65 s`, `$0.077`). With the skill visible, Claude never loaded it (`0/5`) and never ran `gronify` (`0/5`): it checked file size and used `grep -obF` + `tail -c` (`445 MiB` RAM, `13.21 s`, `$0.090`). The memory and time differences on C came from `grep` and `tail`, not `gronify`.
 
 ### All 45 official runs of Round 2 at `7668266` (0 failures, 0 timeouts)
 
-| # | Arm | Q | Run | OK | Skill loaded | Tools | Uncached in | Cache create | Cache read | Output | Wall (s) | Peak RSS (MB) | Cost (USD) |
+| # | Arm | Q | Run | OK | Skill loaded | Tools | Uncached in | Cache create | Cache read | Output | Wall (s) | Peak RSS (MiB) | Cost (USD) |
 | -: | --- | :-: | -: | :-: | --- | -: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | `without_skill` | A | 1 | Y | none | 2 | 6 | 9,285 | 56,914 | 517 | 7.26 | 0.0 (<0.1s) | $0.0960 |
 | 2 | `without_skill` | B | 1 | Y | none | 1 | 4 | 8,591 | 34,506 | 1,163 | 14.53 | 2322.0 (Python) | $0.0989 |
@@ -217,9 +221,9 @@ In 2 extra runs on `458 MB` `telemetry.json` asking for the first 5 matching pat
 
 ### Earlier Round 2 pilot runs preserved: commit `c9606c35` on 401.16 MB `telemetry.json` (n = 16)
 
-Before PR #191 was revised to `7668266c`, 16 pilot runs ran against commit `c9606c35b02dba7d4b183b0d35ac702eb8ffcf3e` on a 401.16 MB (`382.57 MiB`) version of `telemetry.json`. Results followed the same pattern: `0/2` loaded on A, `0/2` on D, `2/2` on B (`27/27` right, `390.5 MB` vs `2,034.7 MB` RSS, `89.2k` vs `43.6k` input tokens), and `0/2` on C (`grep -obF` + `tail -c`, `390.2 MB` vs `490.5-2,328.0 MB` RSS).
+Before PR #191 was revised to `7668266c`, 16 pilot runs ran against commit `c9606c35b02dba7d4b183b0d35ac702eb8ffcf3e` on a 401.16 MB (`382.57 MiB`) version of `telemetry.json`. Results followed the same pattern: `0/2` loaded on A, `0/2` on D, `2/2` on B (`27/27` right, `390.5 MiB` vs `2,034.7 MiB` RSS, `89.2k` vs `43.6k` input tokens), and `0/2` on C (`grep -obF` + `tail -c`, `390.2 MiB` vs `490.5-2,328.0 MiB` RSS).
 
-| # | Arm | Q | Run | OK | Skill loaded | Tools | Uncached in | Cache create | Cache read | Output | Wall (s) | Peak RSS (MB) | Cost (USD) |
+| # | Arm | Q | Run | OK | Skill loaded | Tools | Uncached in | Cache create | Cache read | Output | Wall (s) | Peak RSS (MiB) | Cost (USD) |
 | -: | --- | :-: | -: | :-: | --- | -: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | `without_skill` | A | 1 | Y | none | 2 | 6 | 8,720 | 56,472 | 492 | 6.58 | 46.9 (jq) | $0.0909 |
 | 2 | `with_skill` | A | 1 | Y | none | 2 | 6 | 8,691 | 56,493 | 467 | 6.10 | 44.8 (jq) | $0.0902 |
