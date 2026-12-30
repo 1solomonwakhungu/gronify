@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/1solomonwakhungu/gronify/compare/v1.4.2...v1.4.3) (2026-12-30)
+
+
+### Performance Improvements
+
+* **tokenizer:** scan string bytes directly to avoid 1 MiB latin1 external strings ([#196](https://github.com/1solomonwakhungu/gronify/issues/196)) ([584ad6c](https://github.com/1solomonwakhungu/gronify/commit/584ad6cdac1a36fec0f65e97029e8b189f7e6cf3)). Cuts peak RSS on large files with strings of 64+ bytes from ~120-135 MiB down to ~52-68 MiB and speeds up ASCII/Latin long-string files by 5.5% to 16.4%. Trade-off: files with long text in mostly non-Latin scripts (such as Russian or Japanese) are 12% to 17% slower (about 0.07 to 0.10 s on 500 MB) while keeping the same ~55% memory drop.
+
 ## [1.4.2](https://github.com/1solomonwakhungu/gronify/compare/v1.4.1...v1.4.2) (2026-12-25)
 
 

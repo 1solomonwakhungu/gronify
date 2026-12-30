@@ -85,7 +85,7 @@ const specRows: { label: string; value: string; code?: boolean }[] = [
   {
     label: "Streaming & memory",
     value:
-      "Constant-memory byte-level streaming across flatten, search, and document-order unflatten (about 53-135 MiB peak RSS across tested shapes up to 1 GiB; 65 MiB on the 1 GiB short-record flatten benchmark; avoids Node ERR_STRING_TOO_LONG)",
+      "Constant-memory byte-level streaming across flatten, search, and document-order unflatten (about 52-92 MiB peak RSS across tested shapes up to 1 GiB; 65 MiB on the 1 GiB short-record flatten benchmark; avoids Node ERR_STRING_TOO_LONG)",
   },
   {
     label: "JSON & JSONL / NDJSON",
@@ -129,7 +129,7 @@ const incumbentRows: IncumbentRow[] = [
     tool: "Gronify",
     highlight: true,
     streaming:
-      "Constant-memory streaming (about 53-135 MiB RSS across tested shapes up to 1 GiB; 65 MiB on 1 GiB short-record flatten, 97 MiB on 2.24 GiB unflatten)",
+      "Constant-memory streaming (about 52-92 MiB RSS across tested shapes up to 1 GiB; 65 MiB on 1 GiB short-record flatten, 97 MiB on 2.24 GiB unflatten)",
     jsonl: "Yes (-s, --stream, --jsonl)",
     searchAndCaps:
       "Built-in plain text & JS regex + early-stop (-m, --limit, --count, --exit-status)",
