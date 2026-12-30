@@ -204,7 +204,7 @@ Stopped after 12 lines (--limit); there may be more
         },
         {
           kind: "paragraph",
-          text: "In the project's benchmark run of 5 November 2026 (gronify 1.3.1, Apple M5 Pro), counting matches in a 1 GB array of short records peaked at 55 MiB of memory. Across other 200 MiB to 1 GiB shapes tested on Gronify 1.4.2 (longer strings, escaped text, keyed root objects, and JSONL), peak RSS stayed flat with file size at about 53 to 135 MiB. [fastgron](https://github.com/adamritter/fastgron) 0.7.7 with its `-F` filter finished the same count sooner, with memory that grew with the file, so it is the better choice when you have about twice the file's size in free RAM. The full table is under [benchmarks](/#benchmarks).",
+          text: "In the project's benchmark run of 5 November 2026 (gronify 1.3.1, Apple M5 Pro), counting matches in a 1 GB array of short records peaked at 55 MiB of memory. Across 200 MiB to 1 GiB files tested on Gronify 1.4.2, peak RSS stayed flat with file size at about 120 to 135 MiB on files with longer strings and 53 to 92 MiB when all strings are short (a single very long string value or `--sort` needs more). [fastgron](https://github.com/adamritter/fastgron) 0.7.7 with its `-F` filter finished the same count sooner, with memory that grew with the file, so it is the better choice when you have about twice the file's size in free RAM. The full table is under [benchmarks](/#benchmarks).",
         },
       ],
     },

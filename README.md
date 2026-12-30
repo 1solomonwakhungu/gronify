@@ -44,7 +44,7 @@ Every command (`flatten`, `search`, `unflatten`) is a **byte-level stream**. It 
 
 ### Measured 1 GiB Cross-Tool Benchmarks
 
-Measured on an Apple M5 Pro (Node v22.23.1, 8 GiB memory guard, 60 s timeout, median of 3 runs; gronify 1.3.1 on the generated short-record fixture with output to `/dev/null`; full methodology and raw receipts in [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md) and on [gronify.harlo.dev/#benchmarks](https://gronify.harlo.dev/#benchmarks)). Across larger-string, escaped, keyed-object, and JSONL files from 200 MiB to 1 GiB on gronify 1.4.2, peak RSS stayed constant with file size at about 53 to 135 MiB:
+Measured on an Apple M5 Pro (Node v22.23.1, 8 GiB memory guard, 60 s timeout, median of 3 runs; gronify 1.3.1 on the generated short-record fixture with output to `/dev/null`; full methodology and raw receipts in [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md) and on [gronify.harlo.dev/#benchmarks](https://gronify.harlo.dev/#benchmarks)). Across 200 MiB to 1 GiB files tested on gronify 1.4.2, peak RSS stayed constant with file size at about 120 to 135 MiB on files with longer strings and 53 to 92 MiB when all strings are short ([memory tests](https://github.com/1solomonwakhungu/gronify/blob/main/docs/benchmarks/2026-12-30-memory-1.4.2.md)). A single very long string value or `--sort` needs more:
 
 | Workload                      | **gronify**                   | `gron` (Go)              | `fastgron` (C++)                    | `jq --stream`      |
 | :---------------------------- | :---------------------------- | :----------------------- | :---------------------------------- | :----------------- |
@@ -135,7 +135,7 @@ gronify -o restored.json unflatten archive.gron
 
 ## Use with AI Coding Agents (Claude Code, Codex, Cursor)
 
-Stream multi-hundred-MB, multi-GB, or large gzipped JSON and JSONL files in constant memory without loading the whole file into RAM (memory stays between about 53 and 135 MiB across tested shapes up to 1 GiB; see [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md)). Install the Gronify agent skills suite via [skills.sh](https://skills.sh/1solomonwakhungu/gronify):
+Stream multi-hundred-MB, multi-GB, or large gzipped JSON and JSONL files in constant memory without loading the whole file into RAM (about 120 to 135 MiB peak RSS on files with longer strings and 53 to 92 MiB when all strings are short, across 200 MiB to 1 GiB tests; a single very long string value or `--sort` needs more; see [memory tests](https://github.com/1solomonwakhungu/gronify/blob/main/docs/benchmarks/2026-12-30-memory-1.4.2.md) and [BENCHMARKS.md](https://github.com/1solomonwakhungu/gronify/blob/main/src/packages/cli/BENCHMARKS.md)). Install the Gronify agent skills suite via [skills.sh](https://skills.sh/1solomonwakhungu/gronify):
 
 ```bash
 npx skills add 1solomonwakhungu/gronify
