@@ -448,7 +448,7 @@ const agentSkills = [
   {
     slug: "large-json-search",
     description:
-      "Size gate, 5-step narrowing loop, and gzipped pipes for files over 50 KB or multi-GB exports.",
+      "Streaming search for huge (100 MB+ / multi-GB) or gzipped (.json.gz) JSON when jq or Python is slow or OOMs.",
   },
   {
     slug: "jsonl-ndjson-log-search",
