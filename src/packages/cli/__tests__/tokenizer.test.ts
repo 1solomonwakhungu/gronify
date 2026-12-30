@@ -415,4 +415,81 @@ describe("JsonTokenizer", () => {
       expect(error.offset).toBe(0);
     });
   });
+
+  describe("large-chunk string scanning", () => {
+    test("scans 1 MiB chunks with long strings without allocating temporary latin1 strings", () => {
+      const record = `{"msg":"${"a".repeat(80)}"}`;
+      const count = Math.ceil((1 << 20) / (record.length + 1));
+      const chunk = Buffer.from(`[${Array.from({ length: count }, () => record).join(",")}]`);
+      expect(chunk.length).toBeGreaterThanOrEqual(1 << 20);
+
+      const sliceLengths: number[] = [];
+      const origToString = chunk.toString.bind(chunk);
+      chunk.toString = ((encoding?: BufferEncoding, start?: number, end?: number) => {
+        if (encoding === "latin1") {
+          const from = start ?? 0;
+          const to = end ?? chunk.length;
+          sliceLengths.push(to - from);
+        }
+        return origToString(encoding, start, end);
+      }) as typeof chunk.toString;
+
+      let strings = 0;
+      const noop = () => {};
+      const tokenizer = new JsonTokenizer({
+        startObject: noop,
+        endObject: noop,
+        startArray: noop,
+        endArray: noop,
+        key: noop,
+        string: () => {
+          strings += 1;
+        },
+        number: noop,
+        literal: noop,
+      });
+      tokenizer.write(chunk);
+      tokenizer.end();
+
+      expect(strings).toBeGreaterThan(1000);
+      expect(sliceLengths).toEqual([]);
+    });
+
+    test("handles strings, escapes, non-ASCII UTF-8, and invalid bytes across >1 MiB chunks", () => {
+      const half = 512 << 10;
+      const longStr = `${"x".repeat(half + 100)}\\n${"y".repeat(200)} café`;
+      const doc = Buffer.from(JSON.stringify({ a: "p".repeat(half - 8), b: longStr, c: "ok" }));
+      expect(doc.length).toBeGreaterThan(1 << 20);
+
+      const values: string[] = [];
+      const noop = () => {};
+      const tokenizer = new JsonTokenizer({
+        startObject: noop,
+        endObject: noop,
+        startArray: noop,
+        endArray: noop,
+        key: noop,
+        string: (buf, start, end) => {
+          values.push(buf.toString("utf8", start, end));
+        },
+        number: noop,
+        literal: noop,
+      });
+      tokenizer.write(doc);
+      tokenizer.end();
+
+      expect(values).toEqual([JSON.stringify("p".repeat(half - 8)), JSON.stringify(longStr), '"ok"']);
+
+      // Control character and invalid UTF-8 past 512 KiB are still rejected at exact offsets.
+      const badCtrl = Buffer.concat([Buffer.from('"'), Buffer.alloc(half + 50, 0x61), Buffer.from([0x07, 0x22])]);
+      const errCtrl = failure([badCtrl]);
+      expect(errCtrl.offset).toBe(half + 51);
+      expect(errCtrl.message).toContain("control character");
+
+      const badUtf8 = Buffer.concat([Buffer.from('"'), Buffer.alloc(half + 50, 0x61), Buffer.from([0xc3, 0x28, 0x22])]);
+      const errUtf8 = failure([badUtf8]);
+      expect(errUtf8.offset).toBe(0);
+      expect(errUtf8.message).toContain("Invalid UTF-8");
+    });
+  });
 });
